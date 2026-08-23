@@ -1,5 +1,7 @@
 # Headline theorems
 
+## Catalan developments
+
 **Catalan.** There is an admissible sequence of integer approximations to Catalan’s constant with construction quality
 \[
 \delta(q,p) \ge 0.6588705072298054107388708602\ldots.
@@ -10,6 +12,14 @@
 **Catalan 5:8** Improves the worthiness bound to 0.9
 
 [PDF](catalan-58/CATALAN_0902526_SHORT_PROOF.pdf) [Lean](https://github.com/rain-1/lean-catalan-worthiness)
+
+**Catalan 1-epsilon**
+
+[PDF](https://github.com/rain-1/math-modular-sources/blob/main/consolidation/zeta5_3_draft.pdf) [Lean](https://github.com/rain-1/lean-catalan-worthiness)
+
+## Others
+
+**Irrationality of Zeta_3(5)** using a slight tweak to Calegari-Dimitrov-Tang [PDF](https://github.com/rain-1/math-modular-sources/blob/main/consolidation/zeta5_3_draft.pdf) Not formalized.
 
 **Sporadic Atlas** mostly subsumes 'eisenstein sources' [PDF](ZAGIER_SPORADIC_APERY_ATLAS_V1.pdf)
 
