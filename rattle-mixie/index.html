@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffbed">
+  <title>Rattle Mixie — A proof-producing compiler experiment</title>
+  <meta name="description" content="Explore a verified specializer for Rattle MIR. Run seven examples, inspect their proofs and x86-64 assembly, and compare the benchmarks.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="examples.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+ <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3l15 9-15 9z"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M3 19V9h3v10Zm7 0V4h3v15Zm7 0v-7h3v7Z"/></symbol>
+ <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.7 11.7 0 0 0-3.7 22.8c.58.11.8-.25.8-.56v-2.2c-3.26.7-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.04 1.79 2.74 1.27 3.41.97.11-.76.41-1.27.74-1.56-2.6-.3-5.33-1.3-5.33-5.79 0-1.28.46-2.33 1.21-3.15-.12-.29-.52-1.49.12-3.1 0 0 .99-.31 3.22 1.2a11.2 11.2 0 0 1 5.86 0c2.23-1.51 3.22-1.2 3.22-1.2.64 1.61.24 2.81.12 3.1.76.82 1.21 1.87 1.21 3.15 0 4.5-2.74 5.49-5.35 5.78.42.37.79 1.08.79 2.18v3.21c0 .31.21.68.81.56A11.7 11.7 0 0 0 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#demo">Skip to playground</a>
+<header><div class="wrap bar">
+ <a href="#top" class="brand"><img src="rattle-mixie.svg" alt="Rattle Mixie home"></a>
+ <nav id="nav" aria-label="Page">
+   <a href="#overview" aria-current="location">Overview</a><a href="#demo">Playground</a><a href="#benchmarks">Benchmarks</a><a href="#proofs">Proofs</a>
+ </nav>
+ <a class="git button" href="https://github.com/rain-1/scheme-specialization-lab"><svg><use href="#github"/></svg>GitHub<svg><use href="#out"/></svg></a>
+ <button class="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</div></header>
+<main>
+<section id="overview" class="paper">
+ <div class="wrap hero">
+  <div class="intro">
+   <div class="sticker"><span aria-hidden="true">✦</span> Compiler research</div>
+   <h1>Rattle<br><span>Mixie</span><svg aria-hidden="true" viewBox="0 0 72 80"><path d="M6 30 12 3M25 42 54 16M38 61 67 55"/></svg></h1>
+   <p>Turn an interpreter into fast native code, with a machine-checked proof that specialization preserves program behavior.</p>
+   <div class="actions">
+    <a class="button primary" href="#demo"><svg><use href="#play"/></svg>Try the playground</a>
+    <a class="button" href="#benchmarks"><svg><use href="#chart"/></svg>Benchmarks</a>
+   </div>
+  </div>
+  <img class="mascot" width="1402" height="1122" src="mixie.png" alt="Mixie, a grinning lime-green alien with purple rattlesnake tentacles, a smiley mask and a vintage lambda computer">
+ </div>
+</section>
+<section class="stats" aria-label="Highlights">
+ <div class="wrap metrics">
+  <div><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#faf6ff" d="M9 49Q0 37 8 24C21 3 48 9 54 28Q57 39 51 49Z"/><path d="M14 39a17 17 0 1 1 32 0m-16-18v4m-13 2 3 3m22-3-3 3"/><path fill="#a553fa" d="M24 39q0-4 5-6l17-12-11 20q-7 6-11-2Z"/><circle fill="#17131a" cx="30" cy="38" r="2"/><path d="m8 13-4-3m11-2-2-4"/></svg><div><strong>14.45×</strong><span>Median speedup</span></div></div>
+  <div><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#fffbed" d="m11 10 34-4 4 43-34 4Z"/><path fill="#fffbed" d="m19 17 32-2 2 37-32 2Z"/><path d="m28 25 14-1m-14 8 10-1"/><circle cx="45" cy="43" r="11" fill="#b9fb55"/><path d="m40 43 4 4 6-8M5 28l-3 2m4 6-2 4"/></svg><div><strong>3,584</strong><span>Test cases passed</span></div></div>
+  <div><svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(7 30 30)"><path d="M16 5v50M25 5v50M35 5v50M44 5v50M5 16h50M5 25h50M5 35h50M5 44h50"/><rect x="11" y="11" width="38" height="38" rx="4" fill="#a557ef"/><rect x="17" y="17" width="26" height="26" rx="2" fill="#fffbed"/><path d="m27 24 3 1 6 11m-5-7-6 7"/></g></svg><div><strong>16</strong><span>VM opcodes</span></div></div>
+  <div><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#fffbed" d="M9 14Q23 13 30 5Q37 13 51 14L50 31Q48 45 30 55Q11 46 10 31Z"/><path fill="#b9fa58" d="M15 19Q24 17 30 12Q36 17 45 19L44 31Q42 41 30 48Q18 41 16 31Z"/><path d="m23 30 5 5 10-12M47 6l3-4m3 8 4-2"/></svg><div><strong>8</strong><span>Proof certificates</span></div></div>
+ </div>
+</section>
+
+<section id="demo" class="wrap section">
+ <p class="eyebrow">01 / Playground</p>
+ <h2>One program, two ways to run it.</h2>
+ <p class="lead">Words is our small language for 64-bit unsigned integers and arrays. Pick a program and change its inputs. Compare the two answers and all 256 memory cells.</p>
+ <div class="lab">
+  <div class="viewer">
+   <div class="tabs" role="group" aria-label="Artifact"><button aria-pressed="true" data-tab="source">Words</button><button data-tab="mir">MIR</button><button data-tab="c">C</button><button data-tab="asm">x86-64</button><button data-tab="proof">Proof</button></div>
+   <div class="file"><span id="filename">factorial.word</span><button id="copy-code" aria-label="Copy code"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
+   <pre id="listing" tabindex="0" aria-label="Program listing"><code id="code"></code></pre>
+  </div>
+  <form id="runner">
+   <label for="program">Example</label>
+   <div class="selector"><select id="program"></select><svg><use href="#down"/></svg></div>
+   <div id="inputs"></div>
+   <p id="hint" hidden>Use 0 for addition, 1 for multiplication or 2 for XOR. Follow each opcode with a value.</p>
+   <button class="button primary" type="submit"><svg><use href="#play"/></svg>Run both</button>
+   <div id="result" aria-live="polite"></div>
+  </form>
+ </div>
+ <p class="footnote">Both paths run locally in WebAssembly, built from the project’s C files. The tabs show artifacts from the native build. No compiler or proof checker runs in your browser.</p>
+</section>
+
+<section id="how" class="lavender">
+ <div class="wrap section">
+  <p class="eyebrow">02 / How it works</p>
+  <h2>Where did the interpreter go?</h2>
+  <p class="lead">An interpreter repeatedly looks up what each instruction means. When the program is already known, Mixie can do that work once, before the inputs arrive.</p>
+  <ol class="steps">
+   <li><div class="tag">01</div><h3>Fix the program</h3><p>The Words interpreter knows the program’s structure and instruction numbers. The numbers you supply, the loop lengths and the memory contents stay dynamic.</p></li>
+   <li><div class="tag">02</div><h3>Remove dispatch</h3><p>Rattle’s mid-level representation (MIR) contains a switch over 16 operations. Mixie selects the right branch for each instruction. In factorial, the multiply becomes a direct operation inside a loop.</p></li>
+   <li><div class="tag">03</div><h3>Check and build</h3><p>Two AnTT proof kernels check the exact specialized MIR. A small backend renders that code as C, and GCC builds the x86-64 executable.</p></li>
+  </ol>
+  <details><summary>How does this relate to the Futamura projections?</summary>
+  <p>The first projection specializes an interpreter for a particular program. That’s what Words demonstrates. Specializing the specializer for an interpreter gives a compiler. Specializing it for itself gives a compiler generator.</p><p>Mixie has machine-checked examples of all three for a smaller Boolean language. Extending self-application to the full Words experiment is still open.</p></details>
+ </div>
+</section>
+
+<section id="benchmarks" class="wrap section">
+ <p class="eyebrow">03 / Benchmarks</p>
+ <h2>How much faster?</h2>
+ <p class="lead">Across seven programs, the median speedup over the interpreter was <strong>14.45×</strong>. Six beat the 3× goal. The GCD loop still spends much of its time doing integer division.</p>
+ <div class="measure" role="group" aria-label="Benchmark display"><button aria-pressed="true" data-view="speed">Speedup</button><button data-view="time">Timings</button><button data-view="size">Code size</button></div>
+ <div id="results"></div>
+ <p id="caption" class="footnote"></p>
+ <details><summary>How were these numbers measured?</summary>
+  <p>Intel Core i7-1185G7, Linux, GCC 14.2.0, with <code>-O3 -march=x86-64 -fno-lto</code>. Each timed batch uses 64 inputs. We rotate the order of the three execution paths over seven measured rounds after a warmup. The figures are medians. Setup and restoring the sorting input happen outside the timer.</p>
+  <p>Each workload also has 512 deterministic test cases. The benchmark checks the return value and the entire memory against handwritten C. All 3,584 cases matched. An eighth program checks arithmetic edge cases and memory shared across calls.</p>
+  <p>With dependencies loaded, median specialization and certificate checking each took 0.240 seconds per benchmark program. Both kernels together rechecked the suite in 1.56 seconds. Exact timings depend on the machine and workload.</p>
+ </details>
+</section>
+
+<section id="proofs" class="ink"><div class="wrap section">
+ <p class="eyebrow">04 / Verification</p>
+ <h2>What did we prove?</h2>
+ <p class="lead">For any inputs, the interpreter’s MIR and the specialized MIR can finish with exactly the same outcomes and observable events. That includes recursive calls and writes to shared memory.</p>
+ <div class="boundary">
+  <div><h3><span>✓</span> Machine-checked</h3><p>The certificate connects the original MIR to the exact function bodies passed to the backend. It also checks that no interpreter opcode switch remains.</p></div>
+  <div><h3><span>↗</span> Outside the proof</h3><p>The source reader, staging choices, comparison interpreter, C renderer, GCC and linker remain trusted. Testing the native binary provides additional evidence. A proof down to machine code remains open.</p></div>
+ </div>
+ <details><summary>Can Mixie specialize the proof checker itself?</summary><p>Yes. We specialized 37 functions in AnTT’s existing Rust evaluator for two reduction modes. A lockstep proof covers the exported typed control flow with a shared model for unchanged effects. Rust’s aliasing rules, the exporter and native code generation remain in the trust boundary.</p>
+ <p>On 12,986 proof items, the stock proved kernel took 11.414 seconds and the specialized version took 11.647 seconds. That’s 0.98×. Specializing the mode alone produced no reliable speedup.</p></details>
+</div></section>
+
+<section id="reproduce" class="wrap section repro">
+ <div><p class="eyebrow">05 / Reproduce</p><h2>Run the experiment.</h2><p>Download the MIR project and put the pinned <a href="https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56">Rattle checkout</a> in a folder named <code>rattle</code> beside the extracted <code>mixie</code> folder. See <code>mir/WORDS.md</code> for the Linux toolchain and benchmark details.</p>
+ <a href="mixie-mir.zip" download="mixie-mir.zip" class="button primary"><svg><use href="#download"/></svg>Download source</a></div>
+ <div class="commands"><div class="file">Terminal<button id="copy-cmd" aria-label="Copy commands"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
+ <pre><code id="cmd">cd mixie
+make -C mir tools
+make -C mir words-bench
+out/mvp/factorial/compiled 10 0</code></pre>
+ <p>Expected result <b>3628800</b></p></div>
+</section>
+</main>
+<footer><div class="wrap">
+ <a class="brand" href="#top"><img src="rattle-mixie.svg" alt="Rattle Mixie home"></a>
+ <a href="rattle-mixie.svg" download="rattle-mixie.svg">Logo SVG <svg><use href="#download"/></svg></a>
+ <a href="mixie.png" download="mixie-mascot.png">Mascot PNG <svg><use href="#download"/></svg></a>
+ <a href="#top">Back to top ↑</a>
+</div></footer>
+</body>
+</html>
