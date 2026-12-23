@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thirty Letters</title>
-<meta name="claude:search" content="Launch website for Thirty Letters, an original cosy Game Boy Advance game about a letter-carrier in a terraced mountain town. Shows the animated title screen in a handheld drawing, a gallery of screenshots, a player for the game's music, the cartridge label and the printed manual, and a download of the ROM and print kit. Looks like a snowy postal broadside in pixel art.">
+<meta name="claude:search" content="Launch website for Thirty Letters, an original cosy Game Boy Advance game about a letter-carrier in a terraced mountain town. Shows the animated title screen in a handheld drawing, a gallery of screenshots, a player for the game's music, the cartridge label and the printed manual, and a download of the ROM and preview of the print kit. Looks like a snowy postal broadside in pixel art.">
 <link rel="artifact-thumbnail" href="img/thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@ footer .disp{font-size:24px;color:#fff8ee}
   <div class="pitch">
     <p>Thirty letters in a sack, addressed in marks nobody in town can read. A quiet game for the Game Boy Advance about a letter-carrier, a mountain town of bells, and a pass that has been shut for eighty-one years.</p>
     <div class="btns">
-      <a class="btn red" href="#cartridge">Cartridge &amp; download</a>
+      <a class="btn red" href="thirty-letters.gba" download>Download the game (.gba)</a>
       <a class="btn ghost" href="#screens">See the town</a>
     </div>
     <div class="seasons" role="group" aria-label="Season on the title screen">
@@ -156,7 +156,7 @@ footer .disp{font-size:24px;color:#fff8ee}
       <p>The town's waltz starts as a lone music box. Each level of the town you bring back adds a player to the band, until somebody comes over the pass with a fiddle and the tune finally has its other half.</p>
       <p>Every note is made by the cartridge: eleven voices mixed by the game itself at 18,157 Hz, with no samples taken from anywhere. Press a step to hear the band grow; it keeps its place in the tune.</p>
       <div class="others" id="others" role="group" aria-label="Other themes"></div>
-      <div class="now"><button type="button" id="play" aria-label="Play">&#9654;</button><span id="nowtxt">Nothing playing.</span></div>
+      <div class="now"><button type="button" id="audio-play" aria-label="Play">&#9654;</button><span id="nowtxt">Nothing playing.</span></div>
     </div>
     <div class="stairs" id="stairs" role="group" aria-label="The town theme, by how awake the town is"></div>
   </div>
@@ -205,7 +205,8 @@ footer .disp{font-size:24px;color:#fff8ee}
           <li>Three front labels and a back sticker (PNG, 600 dpi, with crop-mark versions)</li>
           <li>CARTRIDGE.md: flash carts, reproduction boards, flashing, and a checklist for real hardware</li>
         </ul>
-        <p class="msg" id="dlmsg" role="status">The ROM and complete cartridge kit are not yet available to download here.</p>
+        <a class="btn red" href="thirty-letters.gba" download>Download ROM (2 MiB)</a>
+        <p class="msg">The GBA ROM is available now. The complete printable cartridge kit is not yet available here.</p>
       </div>
     </div>
   </div>
@@ -284,7 +285,7 @@ document.getElementById('feats').innerHTML=feats.map(([f,t,c])=>`<div class="fea
 
 const town=[["town0","Arriving","A lone music box"],["town1","The Mill-race","and a plucked string"],["town2","The Cistern","and a bass"],["town3","The Spring","and the reed organ"],["town4","Over the pass","and the fiddler, at last"]];
 const other=[["night","By night"],["lantern","Lantern Night"],["van","The van"],["clock","The Clock"],["finale","The last scene"]];
-const stairs=document.getElementById('stairs'),others=document.getElementById('others'),aud=document.getElementById('aud'),play=document.getElementById('play'),now=document.getElementById('nowtxt');
+const stairs=document.getElementById('stairs'),others=document.getElementById('others'),aud=document.getElementById('aud'),play=document.getElementById('audio-play'),now=document.getElementById('nowtxt');
 stairs.innerHTML=town.map(([f,t,c],i)=>`<button type="button" class="step" data-f="${f}" data-t="${t}" aria-pressed="false"><span class="n">${['I','II','III','IV','V'][i]}</span><span>${t}<small>${c}</small></span><span class="bars">${[0,1,2,3,4].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span></button>`).join('');
 others.innerHTML=other.map(([f,t])=>`<button type="button" data-f="${f}" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
 let cur='';
