@@ -1,0 +1,34 @@
+body{background:var(--lav)}
+main.wrap{padding:clamp(35px,5vw,76px) 0}
+main h1{width:auto;font-size:clamp(47px,7vw,100px);line-height:1;margin:0 0 14px}
+.intro{max-width:740px;font-size:clamp(18px,1.8vw,22px)}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 22px}
+#steps button,article,aside{background:var(--paper);border:var(--line);border-radius:16px;box-shadow:var(--shadow)}
+#steps button{display:flex;align-items:center;gap:12px;padding:15px;font:600 14px var(--mono);text-align:left}
+#steps b{font:800 clamp(16px,1.6vw,22px) Big,sans-serif;letter-spacing:-.03em}
+#steps button[aria-pressed=true]{background:var(--green)}
+#steps button:hover{transform:translateY(-3px)}
+article{display:grid;grid-template-columns:44% 56%;overflow:hidden}
+.copy,aside{padding:clamp(20px,3vw,42px)}
+main h2{font-size:clamp(31px,3vw,48px)}
+.copy>p,.copy>div,aside p{margin:15px 0 20px}
+.copy .eyebrow{margin-top:0}
+.copy a,aside a{font-weight:800;color:#63209d}
+.reader{background:var(--ink);color:var(--soft);min-width:0;display:flex;flex-direction:column}
+#views,.pager{display:flex;gap:10px;flex-wrap:wrap}
+#views{padding:18px;border-bottom:1px solid #625b69}
+#views button{font:600 14px var(--mono);border-radius:7px;padding:7px 12px;color:var(--lav)}
+#views button[aria-pressed=true]{background:var(--lav);color:var(--ink)}
+.reader pre{min-height:320px;height:0;flex:1 1 auto;padding:24px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:14px/1.65 var(--mono);color:#e4ffbd}
+.reader :focus-visible{outline-color:var(--green)}
+label,output{display:block;font-weight:800}
+label{margin-top:10px}
+input{display:block;width:100%;margin-top:4px;padding:7px 10px;border:var(--line);border-radius:8px;background:white;font:15px var(--mono)}
+output{margin:14px 0 8px;padding:10px;background:var(--lav);border-radius:7px;font:600 15px var(--mono);overflow-wrap:anywhere}
+#verdict[data-match=true]{background:var(--green)}
+#verdict[data-match=false]{background:#ffbbab}
+.copy div p{font-size:14px}
+.pager{justify-content:space-between;margin:22px 0 45px;font-weight:800}
+.pager button:disabled{visibility:hidden}
+#compare .button{min-height:44px;padding:0 14px;margin:0 8px 8px 0}
+@media(max-width:850px){#steps{grid-template-columns:1fr 1fr;gap:10px}#steps button{padding:12px 9px;gap:6px}article{display:block}.reader pre{height:360px;flex:none;padding:16px}.brand img{width:156px}.bar{font-size:14px}main.wrap,.bar.wrap{width:92%}}

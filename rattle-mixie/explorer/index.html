@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof explorer · Rattle Mixie</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="explorer.css">
+<script defer src="data.js"></script><script defer src="explorer.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="../"><img src="../rattle-mixie.svg" alt="Rattle Mixie home"></a><a href="../#proofs">← All proofs</a></div></header>
+<main class="wrap">
+<p class="eyebrow">Proof explorer / Linux x86-64</p>
+<h1>Follow the <span>proof.</span></h1>
+<p class="intro">Mixie optimizes its own code, then a small program. Follow a branch that disappears, inspect the optimizer’s machine code and try changing one byte.</p>
+<div id="steps" role="group" aria-label="Proof stage">
+<button>01 <b>Source</b></button><button>02 <b>Optimizer</b></button><button>03 <b>Machine code</b></button><button>04 <b>Check the file</b></button>
+</div>
+<article>
+<div class="copy">
+<p class="eyebrow" id="metric"></p><h2 id="title"></h2><p id="description"></p>
+<div id="trial">
+<label>Index <input id="index" inputmode="numeric" value="259" maxlength="20"></label>
+<label>Value <input id="value" inputmode="numeric" value="41" maxlength="20"></label>
+<output id="result"></output>
+<p>Illustration using unsigned 64-bit arithmetic and a writable arena.</p>
+</div>
+<div id="compare" hidden>
+<button class="button primary" id="flip">Flip one entry bit</button><button class="button" id="reset">Reset</button>
+<label>Compare a local ELF<input type="file" id="file"></label><output id="verdict"></output>
+<p>Files stay on your device. This checks byte equality. It never executes the file or replays the proof kernels.</p>
+</div>
+<a id="evidence">Read the proof ↗</a>
+</div>
+<div class="reader">
+<div id="views" role="group" aria-label="Artifact view"></div>
+<pre tabindex="0" id="source"></pre>
+</div>
+</article>
+<div class="pager"><button id="prev">← Back</button><button id="next" class="button primary">Next →</button></div>
+<aside>
+<h2>What the proof covers</h2>
+<p>The wrapper reads back all <strong id="self"></strong> optimizer words and all <strong id="client"></strong> client words before reporting success. It checks the resulting program without executing the client. The client’s own proof establishes equivalent behavior.</p>
+<p>The wrapper proof uses a budget of 25 additional callers. For a valid launch with a matching host and start state, every ordinary exit of the checked file has status zero. The model also allows stack reservation to fail. The proof gives no guarantee that every process terminates.</p>
+<a id="final">Read the launch theorem ↗</a> · <a id="instructions">Reproduce the checks ↗</a>
+</aside>
+</main>
+</body></html>

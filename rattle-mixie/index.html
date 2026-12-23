@@ -38,6 +38,7 @@
    <div class="sticker"><span aria-hidden="true">✦</span> Compiler research</div>
    <h1>Rattle<br><span>Mixie</span><svg aria-hidden="true" viewBox="0 0 72 80"><path d="M6 30 12 3M25 42 54 16M38 61 67 55"/></svg></h1>
    <p>Turn an interpreter into fast native code, with a machine-checked proof that specialization preserves program behavior.</p>
+   <a href="explorer/" style="color:#6221a8;font-weight:800;text-decoration:underline">Proof explorer · Change one byte of the optimizer →</a><br>
    <a href="ten/" style="color:#6221a8;font-weight:800;text-decoration:underline">New report · Ten verified programs, zero recursive calls →</a><br>
    <a href="stairs/" style="color:#6221a8;font-weight:800;text-decoration:underline">Earlier report · Climbing Stairs in 49 machine steps →</a>
    <div class="actions">
@@ -116,6 +117,7 @@
   <div><h3><span>✓</span> Machine-checked</h3><p>The certificate connects the original MIR to the exact function bodies passed to the backend. It also checks that no interpreter opcode switch remains.</p></div>
   <div><h3><span>↗</span> Outside the proof</h3><p>The source reader, staging choices, comparison interpreter, C renderer, GCC and linker remain trusted. Testing the native binary provides additional evidence. A proof down to machine code remains open.</p></div>
  </div>
+ <p><a class="button primary" href="explorer/">Explore the optimizer proof →</a></p>
  <details><summary>Can Mixie specialize the proof checker itself?</summary><p>Yes. We specialized 37 functions in AnTT’s existing Rust evaluator for two reduction modes. A lockstep proof covers the exported typed control flow with a shared model for unchanged effects. Rust’s aliasing rules, the exporter and native code generation remain in the trust boundary.</p>
  <p>On 12,986 proof items, the stock proved kernel took 11.414 seconds and the specialized version took 11.647 seconds. That’s 0.98×. Specializing the mode alone produced no reliable speedup.</p></details>
 </div></section>
