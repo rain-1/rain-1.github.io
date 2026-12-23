@@ -1,0 +1,73 @@
+-- High-level contracts inherited from the recursive programs.
+use Mixer.Ten as Original
+use Mixer.DPLaw as Law
+from Mixer.DP use propose
+use Mixer.FrameOps as O
+use Mixer.TenChoices as C
+use Mixer.TenRoutes as T
+use Mixer.TenGrid as G
+use Mixer.TenBounds as B
+from Mixer.TenSpec use Task, houses, fees, pairs, products, pay, bridge, tiles, digits, Fits
+from Mixer.TenMIR use table
+from Mixer.TenRules use post
+from Mixer.FrameArena use Arena
+from Mixer.ReflectMemory use Span
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.List use length
+from std.List use List
+from std.Bool use true, false
+from std.Path use ◌≡◌
+
+mod _ (m : Arena) (i : ℕ) (xs : List ℕ) (cap : i + length xs ≤ 65536) (src : Span m.mem i xs) where
+  abbrev pub Solves : Task → (ℕ → Type 0) → Type 1
+  Solves j p = O.Checked (propose (table j)) 0 m 0 i (length xs) (λ z v. (z ≡ m) × p v)
+
+  pub nonadjacent : Fits houses xs → Solves houses (C.Greatest (C.loot xs))
+  nonadjacent fit = Law.transfer (Law.array houses m i xs cap src fit) _
+      (Original.nonadjacent m i xs cap src fit)
+
+  pub stair-cost : Fits fees xs → Solves fees (C.Least (C.costs xs))
+  stair-cost fit = Law.transfer (Law.array fees m i xs cap src fit) _
+      (Original.stair-cost m i xs cap src fit)
+
+  pub take-ends-of-pair : Fits pairs xs → Solves pairs (C.Greatest (C.matching xs))
+  take-ends-of-pair fit = Law.transfer (Law.array pairs m i xs cap src fit) _
+      (Original.take-ends-of-pair m i xs cap src fit)
+
+  pub segment-products : Fits products xs → Solves products (C.Greatest (C.partition xs))
+  segment-products fit = Law.transfer (Law.array products m i xs cap src fit) _
+      (Original.segment-products m i xs cap src fit)
+
+  pub pair-or-pay : Fits pay xs → Solves pay (C.Least (C.bills xs))
+  pair-or-pay fit = Law.transfer (Law.array pay m i xs cap src fit) _
+      (Original.pair-or-pay m i xs cap src fit)
+
+  pub broken-bridge : Fits bridge xs → Solves bridge (λ v. v ≡ length (T.crossings xs))
+  broken-bridge fit = Law.transfer (Law.array bridge m i xs cap src fit) _
+      (Original.broken-bridge m i xs cap src fit)
+
+  pub tilings-with-holes : Fits tiles xs → Solves tiles (λ v. v ≡ length (T.coverings xs))
+  tilings-with-holes fit = Law.transfer (Law.array tiles m i xs cap src fit) _
+      (Original.tilings-with-holes m i xs cap src fit)
+
+  pub decode-digits : B.Decimal xs → Fits digits xs → Solves digits (λ v. v ≡ length (T.readings xs))
+  decode-digits h fit = Law.transfer (Law.array digits m i xs cap src fit) _
+      (Original.decode-digits m i xs cap src h fit)
+  -- In this common domain the proofs discharge all overflow obligations.
+  pub arrays : length xs ≤ 19 → B.Decimal xs →
+      Solves houses (C.Greatest (C.loot xs)) × Solves fees (C.Least (C.costs xs)) ×
+      Solves pairs (C.Greatest (C.matching xs)) × Solves products (C.Greatest (C.partition xs)) ×
+      Solves pay (C.Least (C.bills xs)) × Solves bridge (λ v. v ≡ length (T.crossings xs)) ×
+      Solves tiles (λ v. v ≡ length (T.coverings xs)) × Solves digits (λ v. v ≡ length (T.readings xs))
+  arrays small h =
+      let fits = λ (j : Task). (B.array j xs small h).0 in
+      (nonadjacent (fits houses), stair-cost (fits fees), take-ends-of-pair (fits pairs),
+       segment-products (fits products), pair-or-pay (fits pay), broken-bridge (fits bridge),
+       tilings-with-holes (fits tiles), decode-digits h (fits digits))
+
+mod _ (m : Arena) (x y : ℕ) (size : x + y ≤ 40) where
+  pub paths : O.Checked (propose (G.table false)) 0 m 0 x y (post m (length (G.walks false (x + y) x y)))
+  paths = (Law.grid false m x y size).target
+
+  pub delannoy : O.Checked (propose (G.table true)) 0 m 0 x y (post m (length (G.walks true (x + y) x y)))
+  delannoy = (Law.grid true m x y size).target

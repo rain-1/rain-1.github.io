@@ -1,0 +1,89 @@
+-- A recurrence rewrite changes internal calls and stack usage. Compare
+-- successful replays at the client ABI, including the final memory.
+use Mixer.Combined as J
+use Mixer.LawPipeline as L
+use Mixer.LawProgram as Law
+use Mixer.MIRProducer as P
+use Mixer.MIRWitness as W
+use Mixer.MIRReuse as R
+use Mixer.MixProgram as M
+use Mixer.StairPass as DP
+use Mixer.StairRun as Stair
+use Mixer.ReflectCheck as C
+use Mixer.ReflectMemory as Memory
+use Mixer.ReflectEffects as E
+from Mixer.FrameBudget use replay
+from Mixer.MixSpec use Stack
+from Mixer.MixTable use fits-all
+from Mixer.ReflectCodec use encode, roundtrip, domain
+from Mixer.StageBytes use block, Word
+from Mixer.StageLink use invoke
+from Mixer.StageProgram use compiled, Module
+from Mixer.Words use link
+from Prim.Native.Nat use ℕ, ◌≤◌
+from RattleLanguage.Bytes use Bytes
+from RattleLanguage.Syntax use Function
+from RattleLanguage.Value use Value
+from RattleMemory.Memory use Memory
+from native.List use length
+from std.List use List, ◌∷◌
+from std.Bool use true, false, Bool
+from std.Option use some
+from std.Path use refl, ◌≡◌
+
+abbrev pub Preserves : List Function → List Function → Type 1
+Preserves fs gs = (bs : Bytes) (n y : ℕ) → Word n → Word y → (v : Value) (z : Memory) →
+    (R.Runs (link fs) (invoke 0 n y) (block bs) v z → R.Runs (link gs) (invoke 0 n y) (block bs) v z) ×
+    (R.Runs (link gs) (invoke 0 n y) (block bs) v z → R.Runs (link fs) (invoke 0 n y) (block bs) v z)
+
+pair : (a b : ℕ) → Word a → Word b →
+    Preserves (compiled (DP.recursive a b)) (compiled (DP.rolling a b))
+pair a b wa wb bs n y wn wy v z =
+    let f = (Stair.tree a b wa wb bs y wy n n omega wn).exact in
+    let g = (Stair.loop a b wa wb bs y wy n wn).exact in
+    ((λ path. let eq = E.unique _ f v z path in rw (eq.0, eq.1) (replay g.path)),
+     (λ path. let eq = E.unique _ g v z path in rw (eq.0, eq.1) (replay f.path)))
+
+pub rewrite : (ps : Module) → Preserves (compiled ps) (compiled (DP.optimize ps))
+rewrite ps = decide (DP.matches ps) refl
+  where
+    decide : (b : Bool) → DP.matches ps ≡ b → Preserves (compiled ps) (compiled (DP.optimize ps))
+    decide false e = rw e (λ _ _ _ _ _ _ _. ((λ h. h), (λ h. h)))
+    decide true e =
+        let s = DP.seeds ps in let h = DP.sound ps e in
+        rw (e, h.0) (pair s.0 s.1 h.1 h.2)
+
+pub compose : (fs gs : List Function) → R.Reuse fs gs → (hs : List Function) →
+    Preserves gs hs → Preserves fs hs
+compose fs gs reuse hs next bs n y wn wy v z =
+    let h = next bs n y wn wy v z in
+    ((λ r. h.0 (reuse.forward (invoke 0 n y) (block bs) v z r)), (λ r. reuse.backward (invoke 0 n y) (block bs) v z (h.1 r)))
+
+-- Parse only the output of this verified producer. The abstract pass
+-- can leave dead code that a fresh, strict input check would reject.
+canonical : (ps : Module) → domain ps ≡ true → domain (DP.optimize ps) ≡ true
+canonical ps dom = decide (DP.matches ps) refl
+  where
+    decide : (b : Bool) → DP.matches ps ≡ b → domain (DP.optimize ps) ≡ true
+    decide true e = rw e refl
+    decide false e = rw e dom
+
+mod _ {fs : List Function} {v : Bool} (linkage : J.Linked fs v)
+      (n : ℕ) (stack : Stack 16400 n) (ps : Module) (valid : C.valid ps ≡ true)
+      (fits : fits-all ps n ≡ true) (hi : length (encode ps) ≤ 16000)
+      (fit : Memory.fits (encode ps) ≡ true)
+      (b : ℕ) (bound : b ≤ 16) (cost : M.enough ps b ≡ true) where
+  abbrev pub result : Module
+  result = DP.optimize (Law.agrees ps valid hi fit b bound).after
+
+  pub generated : (x : Value) (z : Memory) →
+      P.Returns fs (W.initial (0 ∷ encode ps)) (length (encode ps)) b x z →
+      (P.extract x z ≡ some (encode result)) ×
+      (L.returned x z ≡ compiled result) × Preserves (compiled ps) (L.returned x z)
+  generated x z r =
+      let law = Law.agrees ps valid hi fit b bound in
+      let run = J.total linkage n stack ps valid fits hi fit b bound cost in
+      let read = P.read fs _ _ _ (J.depth n) (encode result) run x z r in
+      let eq : L.returned x z ≡ compiled result =
+          rw (read, roundtrip result (canonical law.after law.syntax)) refl in
+      (read, eq, rw eq (compose _ _ (L.reuse b _ _ law.matches) _ (rewrite law.after)))

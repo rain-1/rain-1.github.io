@@ -1,0 +1,43 @@
+-- Proof-producing translation validation. Equality here is on complete
+-- upstream Function tables, including declarations and all operands.
+use Mixer.DPArray as A
+use Mixer.DPGrid as D
+use Mixer.TenGrid as G
+use Mixer.TenMIR as M
+from Mixer.TenSpec use Task, houses, fees, pairs, products, pay, bridge, tiles, digits
+from Mixer.DP use propose, call-free
+from Mixer.TenInputs use Ready, program
+from RattleLanguage.Syntax use Function
+from std.List use List
+from std.Bool use Bool, true, false
+from std.Path use refl, ◌≡◌
+
+pub array : (j : Task) → propose (M.table j) ≡ A.table j
+array houses = refl
+array fees = refl
+array pairs = refl
+array products = refl
+array pay = refl
+array bridge = refl
+array tiles = refl
+array digits = refl
+
+pub grid : (b : Bool) → propose (G.table b) ≡ D.table b
+grid false = refl
+grid true = refl
+
+abbrev pub Output : List Function → Type 0
+Output fs = Ready fs × (call-free fs ≡ true)
+
+pub scans : (j : Task) → Output (A.table j)
+scans houses = (record { program = program (A.table houses); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans fees = (record { program = program (A.table fees); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans pairs = (record { program = program (A.table pairs); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans products = (record { program = program (A.table products); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans pay = (record { program = program (A.table pay); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans bridge = (record { program = program (A.table bridge); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans tiles = (record { program = program (A.table tiles); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+scans digits = (record { program = program (A.table digits); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+pub rows : (b : Bool) → Output (D.table b)
+rows false = (record { program = program (D.table false); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)
+rows true = (record { program = program (D.table true); parsed = refl; valid = refl; fed = refl; exact = refl }, refl)

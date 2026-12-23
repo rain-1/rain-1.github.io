@@ -1,0 +1,99 @@
+-- Validation is separate from discovery. Match only a source theorem,
+-- never a residual program. Without evidence for the entire input,
+-- preserve the client's table verbatim.
+use Mixer.DPLaw as Law
+use Mixer.TenInputs as T
+use Mixer.TenGrid as G
+use Mixer.TenMIR as M
+use Mixer.MIRFront as F
+use Mixer.AIProgram as AI
+use Mixer.ReflectCheck as Check
+from Mixer.ReflectCodec use Stream, encode
+from Mixer.DP use propose
+from Mixer.TenSpec use Task, houses, fees, pairs, products, pay, bridge, tiles, digits, Fits, solve
+from Mixer.FrameArena use Arena
+from Mixer.ReflectMemory use Span
+from RattleLanguage.Syntax use Function
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.List use length
+from std.List use List, [], ◌∷◌
+from std.Option use Option, some, none
+from std.Bool use Bool, true, false
+from std.Path use refl, ap, sym, ◌≡◌, ◌∙◌
+
+pub data Family : Type 0 where
+  array : Task → Family
+  grid : Bool → Family
+
+abbrev source : Family → List Function
+source (array j) = M.table j
+source (grid b) = G.table b
+
+ready : (k : Family) → T.Ready (source k)
+ready (array houses) = T.nonadjacent-input
+ready (array fees) = T.stair-cost-input
+ready (array pairs) = T.take-ends-of-pair-input
+ready (array products) = T.segment-products-input
+ready (array pay) = T.pair-or-pay-input
+ready (array bridge) = T.broken-bridge-input
+ready (array tiles) = T.tilings-with-holes-input
+ready (array digits) = T.decode-digits-input
+ready (grid false) = T.paths-input
+ready (grid true) = T.delannoy-input
+
+abbrev library : List Family
+library = [ array houses, array fees, array pairs, array products, array pay, array bridge,
+    array tiles, array digits, grid false, grid true ]
+
+abbrev image : List Function → Stream
+image fs = encode (T.program fs)
+
+-- Carry a proof of the match through the search. Recompilation of both
+-- admitted images rules out malformed MIR with a colliding recovery.
+abbrev Found : Stream → Type 0
+Found xs = Option ((k : Family) × (xs ≡ image (source k)))
+
+abbrev find : (xs : Stream) → List Family → Found xs
+find xs [] = none
+find xs (k ∷ ks) = decide (find xs ks) (Check.same xs (image (source k))) refl
+  where
+    decide : Found xs → (b : Bool) → Check.same xs (image (source k)) ≡ b → Found xs
+    decide next false _ = next
+    decide _ true h = some (k, Check.equal xs (image (source k)) h)
+
+abbrev pub optimize : (fs : List Function) → T.Ready fs → List Function
+optimize fs _ = elim (find (image fs) library) [ none ↦ fs | some _ ↦ propose fs ]
+
+abbrev pub accepted : List Function → Bool
+accepted fs = elim (find (image fs) library) [ none ↦ false | some _ ↦ true ]
+
+abbrev pub Contract : Family → List Function → List Function → Type 1
+Contract (array j) fs gs = (m : Arena) (i : ℕ) (xs : List ℕ) → i + length xs ≤ 65536 →
+    Span m.mem i xs → Fits j xs → Law.Verified fs gs (length xs) m i (length xs) (solve j xs)
+Contract (grid b) fs gs = (m : Arena) (x y : ℕ) → x + y ≤ 40 →
+    Law.Verified fs gs (x + y) m x y (length (G.walks b (x + y) x y))
+
+abbrev pub Installed : List Function → List Function → Type 1
+Installed fs gs = (k : Family) × Contract k fs gs
+
+proof : (k : Family) → Contract k (source k) (propose (source k))
+proof (array j) = Law.array j
+proof (grid b) = Law.grid b
+
+mod _ (fs : List Function) (r : T.Ready fs) where
+  pub fallback : accepted fs ≡ false → optimize fs r ≡ fs
+  fallback h = decide (find (image fs) library) refl
+    where
+      decide : (p : Found (image fs)) → find (image fs) library ≡ p → optimize fs r ≡ fs
+      decide none e = rw e refl
+      decide (some _) e = let bad : true ≡ false = rw e at h in absurd grind_qf
+
+  pub checked : accepted fs ≡ true → Installed fs (optimize fs r)
+  checked h = decide (find (image fs) library) refl
+    where
+      decide : (p : Found (image fs)) → find (image fs) library ≡ p → Installed fs (optimize fs r)
+      decide none e = let bad : false ≡ true = rw e at h in absurd grind_qf
+      decide (some (k, eq)) e =
+          let same = sym (F.roundtrip fs (image fs) r) ∙ ap AI.load eq ∙
+              F.roundtrip (source k) (image (source k)) (ready k) in
+          (k, rw (e, same) (proof k))

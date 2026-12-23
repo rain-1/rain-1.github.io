@@ -1,0 +1,102 @@
+-- Infer a schedule from the MIR. The analysis proposes a table.
+-- DPProof checks the actual pair of tables before installation.
+use Mixer.DPArray as A
+use Mixer.DPGrid as G
+from Mixer.MIRFront use recover
+use Mixer.AIProgram as AI
+from Mixer.StageWords use produce
+from Mixer.Words use Code, op, branch, while, end, leave
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌
+from RattleLanguage.Syntax use Function, Operand, copy, constant
+from native.Bool use eqb
+from std.List use List, [], ◌∷◌, ◌++◌, map
+from std.Bool use Bool, cond, true, false, ◌&&◌
+from std.Option use some
+
+-- Affine must facts, with offsets kept as positive and negative parts.
+-- A call result or a heap value carries no coordinate information.
+pub data Fact : Type 0 where
+  unknown : Fact
+  literal : ℕ → Fact
+  shift : ℕ → ℕ → ℕ → Fact
+
+abbrev Env : Type 0
+Env = ℕ → Fact
+
+abbrev initial : Env
+initial i = cond (eqb i 1) (shift 1 0 0) (cond (eqb i 2) (shift 2 0 0) unknown)
+
+abbrev lookup : Env → Operand → Fact
+lookup l (copy i) = l i
+lookup _ (constant _ n) = literal n
+
+abbrev transfer : ℕ → Fact → Fact → Fact
+transfer zero a _ = a
+transfer (suc zero) (shift i p m) (literal k) = shift i (p + k) m
+transfer (suc (suc zero)) (shift i p m) (literal k) = shift i p (m + k)
+transfer _ _ _ = unknown
+
+abbrev Edges : Type 0
+Edges = List (Fact × Fact)
+
+-- The supported call sites are straight-line within a branch. Lose
+-- all facts at the join and mark stores, loops and foreign calls bad.
+abbrev bad : Edges
+bad = [ (unknown, unknown) ]
+
+abbrev collect : Code → Env → Edges
+collect end _ = []
+collect leave _ = bad
+collect (while _ _ _ _ _) _ = bad
+collect (branch _ _ _ x y k) l = collect x l ++ collect y l ++ collect k (λ _. unknown)
+collect (op n d a b f k) l =
+    let x = lookup l a in let y = lookup l b in
+    let tail = collect k (λ i. cond (eqb d i) (transfer n x y) (l i)) in
+    cond (eqb n 9) bad (cond (eqb n 10) (cond (eqb f 0) ((x, y) ∷ tail) bad) tail)
+
+pub data Plan : Type 0 where
+  decline suffix : Plan
+  grid : Bool → Plan
+
+abbrev edge : (Fact × Fact) → ℕ → ℕ → ℕ → ℕ → Bool
+edge (shift i p m, shift j q n) a b c d =
+    eqb i 1 && eqb j 2 && eqb (p + b) (m + a) && eqb (q + d) (n + c)
+edge _ _ _ _ _ = false
+
+abbrev orthogonal : (Fact × Fact) → (Fact × Fact) → Bool
+orthogonal a b = edge a 0 1 0 0 && edge b 0 0 0 1
+
+abbrev choose : Edges → Plan
+choose [ a, b ] = cond (edge a 1 0 0 1 && edge b 2 0 0 2) suffix
+    (cond (orthogonal a b) (grid false) decline)
+choose [ a, b, c ] = cond (orthogonal a b && edge c 0 1 0 1) (grid true) decline
+choose _ = decline
+
+abbrev pub analyze : Code → Plan
+analyze c = choose (collect c initial)
+
+-- Extract the score following the second call. The rest of the source
+-- prologue is dead once we walk the slice in reverse.
+abbrev score : Code → Code
+score (op n d a b f k) = cond (eqb n 10 && eqb d 12) k (score k)
+score _ = end
+
+abbrev emit : Plan → Code → List Function
+emit (grid b) _ = G.table b
+emit suffix (branch _ _ _ end (op _ _ _ _ _ (branch _ _ _ one many end)) (op _ _ seed _ _ end)) =
+    A.emit seed (produce one) (produce (score many))
+emit _ _ = []
+
+abbrev pub propose : List Function → List Function
+propose fs = elim (recover (map (AI.pass 3) fs)) [ some [ (_, c) ] ↦ emit (analyze c) c | _ ↦ [] ]
+
+-- A separate check on the recovered output, including dead branches.
+abbrev plain : Code → Bool
+plain end = true
+plain leave = true
+plain (op n _ _ _ _ k) = cond (eqb n 10) false (plain k)
+plain (branch _ _ _ a b k) = plain a && plain b && plain k
+plain (while _ _ _ a k) = plain a && plain k
+
+abbrev pub call-free : List Function → Bool
+call-free fs = elim (recover fs) [ some [ (_, c) ] ↦ plain c | _ ↦ false ]

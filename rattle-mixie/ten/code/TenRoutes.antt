@@ -1,0 +1,84 @@
+-- Enumerate complete decisions rather than computing a numerical
+-- recurrence. Branches with different first moves have distinct tags.
+from Mixer.TenSpec use bridge, tiles, digits, solve
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from native.List use length, length-append, length-map
+from native.Bool use eqb, leb
+from std.List use List, [], ◌∷◌, ◌++◌, map
+from std.Bool use Bool, cond, true, false
+from std.Path use refl, ◌≡◌
+
+abbrev pub Routes : Type 0
+Routes = List (List ℕ)
+
+abbrev pub prefix : ℕ → Routes → Routes
+prefix n = map (λ r. n ∷ r)
+
+abbrev both : Routes → Routes → Routes
+both a b = prefix 1 a ++ prefix 2 b
+
+pub size : (n : ℕ) (xs : Routes) → length (prefix n xs) ≡ length xs
+size n xs = length-map xs (λ r. n ∷ r)
+
+split : (xs ys : Routes) → length (both xs ys) ≡ length xs + length ys
+split xs ys = rw (length-append (prefix 1 xs) (prefix 2 ys), size 1 xs, size 2 ys) refl
+
+-- A bridge starts at the first square and ends exactly one past
+-- the last. A broken square forbids landing there, even at the start.
+abbrev pub crossings : List ℕ → Routes
+crossings [] = [ [] ]
+crossings (x ∷ []) = cond (eqb x 1) [] [ [ 1 ] ]
+crossings (x ∷ y ∷ xs) = cond (eqb x 1) [] (both (crossings (y ∷ xs)) (crossings xs))
+
+-- A blocked square is skipped (tag 0). A domino needs two free squares.
+abbrev pub coverings : List ℕ → Routes
+coverings [] = [ [] ]
+coverings (x ∷ []) = [ [ cond (eqb x 1) 0 1 ] ]
+coverings (x ∷ y ∷ xs) = cond (eqb x 1) (prefix 0 (coverings (y ∷ xs)))
+    (cond (eqb y 1) (prefix 1 (coverings (y ∷ xs))) (both (coverings (y ∷ xs)) (coverings xs)))
+
+-- Output actual letter numbers, not widths. Inputs are decimal digits.
+abbrev pub readings : List ℕ → Routes
+readings [] = [ [] ]
+readings (x ∷ []) = cond (eqb x 0) [] [ [ x ] ]
+readings (x ∷ y ∷ xs) = let z = 10 * x + y in
+    cond (eqb x 0) [] (prefix x (readings (y ∷ xs)) ++ cond (leb z 26) (prefix z (readings xs)) [])
+
+branch : (f : Bool) (x y : Routes) (a b : ℕ) → length x ≡ a → length y ≡ b →
+    length (cond f x y) ≡ cond f a b
+branch true _ _ _ _ h _ = h
+branch false _ _ _ _ _ k = k
+
+optional : (a b : Routes) (x y : ℕ) (f : Bool) → length a ≡ x → length b ≡ y →
+    length (a ++ cond f b []) ≡ cond f (x + y) x
+optional a b x y true h k = rw (length-append a b, h, k) refl
+optional a b x y false h k = rw (length-append a [], h) omega
+
+pub broken-bridge : (xs : List ℕ) → length (crossings xs) ≡ solve bridge xs
+broken-bridge [] = refl
+broken-bridge (x ∷ []) = branch (eqb x 1) [] [ [ 1 ] ] 0 1 refl refl
+broken-bridge (x ∷ y ∷ xs) = branch (eqb x 1) [] (both (crossings (y ∷ xs)) (crossings xs)) 0
+    (solve bridge (y ∷ xs) + solve bridge xs) refl
+    (rw (split (crossings (y ∷ xs)) (crossings xs), broken-bridge (y ∷ xs), broken-bridge xs) refl)
+
+pub tilings-with-holes : (xs : List ℕ) → length (coverings xs) ≡ solve tiles xs
+tilings-with-holes [] = refl
+tilings-with-holes (x ∷ []) = refl
+tilings-with-holes (x ∷ y ∷ xs) =
+    let l = coverings (y ∷ xs) in let r = coverings xs in
+    let a = solve tiles (y ∷ xs) in let b = solve tiles xs in
+    let h = tilings-with-holes (y ∷ xs) in
+    branch (eqb x 1) (prefix 0 l) (cond (eqb y 1) (prefix 1 l) (both l r)) a (cond (eqb y 1) a (a + b))
+      (rw (size 0 l) h)
+      (branch (eqb y 1) (prefix 1 l) (both l r) a (a + b) (rw (size 1 l) h)
+        (rw (split l r, h, tilings-with-holes xs) refl))
+
+pub decode-digits : (xs : List ℕ) → length (readings xs) ≡ solve digits xs
+decode-digits [] = refl
+decode-digits (x ∷ []) = branch (eqb x 0) [] [ [ x ] ] 0 1 refl refl
+decode-digits (x ∷ y ∷ xs) =
+    let z = 10 * x + y in let l = readings (y ∷ xs) in let r = readings xs in
+    let a = solve digits (y ∷ xs) in let b = solve digits xs in
+    branch (eqb x 0) [] (prefix x l ++ cond (leb z 26) (prefix z r) []) 0 (cond (leb z 26) (a + b) a)
+      refl (optional (prefix x l) (prefix z r) a b (leb z 26)
+        (rw (size x l) (decode-digits (y ∷ xs))) (rw (size z r) (decode-digits xs)))

@@ -1,0 +1,148 @@
+-- Proof by suffix extension, in the reverse order of the machine
+-- iterations. The old pair must remain live until the score is complete.
+use Mixer.FrameRules as R
+use Mixer.StageScalar as U
+use Mixer.TenScore as S
+use Mixer.TenMIR as Source
+use Mixer.MIRPrior as Pred
+from Mixer.TenRules use post, literal
+from Mixer.FrameOps use Checked, check
+from Mixer.StageBytes use Word
+from Mixer.StageAddress use pointer
+from Mixer.StageRules use K, Reads, start, end, more
+from Mixer.FrameArena use Arena
+from Mixer.ReflectMemory use Span
+from Mixer.DPArray use table, tail, test, rotate, capture, build
+from Mixer.DPScalar use ts
+from Mixer.TenSpec use Task, empty, base, solve, Fits, lone, step
+from Mixer.Words use word, imm
+from Mixer.Arena use num
+from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌≤◌, ◌<◌
+from RattleLanguage.Syntax use copy, skip, Body, eq, seq, Statement
+from RattleDenotation.Expressions use Locals, update
+from RattleLanguage.Value use bool
+from native.List use length
+from native.Bool use eqb
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Bool use true, false, not
+from std.Path use refl, ◌≡◌, ◌∙◌
+
+mod _ (j : Task) (m : Arena) (P : R.Post) where
+  abbrev body : Body
+  body = test (Source.last j) (Source.score j)
+
+  abbrev again : K
+  again = R.cycle ts body tail end
+
+  abbrev Goal : Locals → Type 1
+  Goal l = R.Goal (table j) 0 m ts body l again P
+
+  abbrev Older : List ℕ → Locals → Type 0
+  Older [] l = Reads l (copy 7) 0
+  Older (x ∷ xs) l = Reads l (copy 7) 1 × Reads l (copy 6) x × Word x ×
+      Reads l (copy 12) (solve j xs) × Word (solve j xs)
+
+  record Live (i n : ℕ) (xs : List ℕ) (l : Locals) : Type 0 where
+    ptr : l 0 ≡ some (pointer 65536)
+    offset : Reads l (copy 1) i
+    left : Reads l (copy 2) n
+    result : Reads l (copy 9) (solve j xs)
+    fits : Word (solve j xs)
+    older : Older xs l
+
+  abbrev Next : ℕ → ℕ → List ℕ → Type 1
+  Next i n xs = (l : Locals) → Live i n xs l → Goal l
+
+  shift : (i n x : ℕ) (xs : List ℕ) → Word x → Word (suc n) → Word (solve j xs) →
+      Word (solve j (x ∷ xs)) → Next i n (x ∷ xs) →
+      (u : Locals) → u 0 ≡ some (pointer 65536) → Reads u (copy 1) i → Reads u (copy 2) (suc n) →
+      Reads u (copy 5) x → Reads u (copy 9) (solve j xs) → Reads u (copy 16) (solve j (x ∷ xs)) →
+      R.Goal (table j) 0 m ts skip u (more ts rotate (more ts skip again)) P
+  shift i n x xs wx wn wa w next u ptr off left head old new =
+      R.pop {k = more ts skip again} {r = rotate}
+       (R.move (solve j xs) wa refl old
+       (R.move (solve j (x ∷ xs)) w refl new
+       (R.move x wx refl head (R.move 1 omega refl refl
+       (R.calc (suc n) 1 (num n) word wn refl (U.typed n omega) left refl
+          (Pred.minus _ 0 n wn omega omega) refl
+       (R.pop {k = again} {r = skip} (R.next {b = body} {r = tail} {k = end}
+         (next _ (record { ptr = ptr; offset = off; left = refl; result = refl;
+             fits = w; older = (refl, refl, wx, refl, wa) })))))))))
+
+  abbrev select : Body
+  select = Source.calc 3 eq (copy 7) (imm 0)
+      (seq (Statement.cond (copy 3)
+        (capture (Source.last j)) (capture (Source.score j))) rotate)
+
+  apply : (i n x : ℕ) (xs : List ℕ) → Word x → Word (suc n) → Fits j (x ∷ xs) →
+      Next i n (x ∷ xs) → (l : Locals) → Live i (suc n) xs l → Reads l (copy 5) x →
+      R.Goal (table j) 0 m ts select l (more ts skip again) P
+  apply i n x [] wx wn _ next l h head =
+      R.decide 0 0 true omega refl h.older refl refl refl
+        (λ _. (S.seed (update l 3 (bool true)) x wx head j).target _ m _ P
+          (λ u keep read. shift i n x [] wx wn h.fits (lone j x wx) next u
+           (keep.0 ∙ h.ptr) (keep.1 ∙ h.offset) (keep.2 ∙ h.left) (keep.3 ∙ head)
+           (keep.4 ∙ h.result) read))
+        (λ e. absurd grind_qf)
+  apply i n x (y ∷ xs) wx wn fit next l h head =
+      let a = solve j (y ∷ xs) in let b = solve j xs in let o = h.older in
+      let w = step j x y a b h.fits o.4 fit.2 in
+      R.decide 1 0 false omega refl o.0 refl refl refl
+        (λ e. absurd grind_qf)
+        (λ _. (S.combine-code (update l 3 (bool false)) x wx head y a b o.2 h.fits o.4
+          o.1 h.result o.3 j fit.2).target _ m _ P
+          (λ u keep read. shift i n x (y ∷ xs) wx wn h.fits w next u
+           (keep.0 ∙ h.ptr) (keep.1 ∙ h.offset) (keep.2 ∙ h.left) (keep.3 ∙ head)
+           (keep.4 ∙ h.result) read))
+
+  carry : (xs : List ℕ) (l : Locals) (i x : ℕ) → Older xs l →
+      Older xs (update (update (update (update l 3 (bool true)) 1 (num i)) 4 (num i)) 5 (num x))
+  carry [] _ _ _ a = a
+  carry (_ ∷ _) _ _ _ a = a
+
+  extend : (i n x : ℕ) (xs : List ℕ) → Word (suc n) → i < 65536 → m.mem.ram i ≡ x →
+      Fits j (x ∷ xs) → Next i n (x ∷ xs) → Next (i + 1) (suc n) xs
+  extend i n x xs wn cap head fit next l h =
+      let wx : Word x = rw (← head) (m.ok i cap) in
+      R.decide (suc n) 0 (not (eqb (suc n) 0)) wn refl h.left refl (U.different _ _) refl
+        (λ _. R.calc (i + 1) 1 (num i) word omega refl (U.typed i omega) h.offset refl
+          (Pred.minus (i + 1) 0 i omega omega omega) refl
+          (R.mask i omega refl refl (R.fetch i omega refl h.ptr refl
+          (apply i n x xs wx wn fit next _ (record { ptr = h.ptr; offset = refl; left = h.left;
+              result = h.result; fits = h.fits; older = carry xs l i (m.mem.ram i) h.older })
+              (rw (← head) refl))))) (λ e. absurd grind_qf)
+
+  suffix : (x : ℕ) (xs : List ℕ) → Fits j (x ∷ xs) → Fits j xs
+  suffix _ [] _ = tt
+  suffix _ (_ ∷ _) fit = fit.0
+
+  walk : (i n : ℕ) (xs : List ℕ) → i + length xs ≤ 65536 → n + length xs ≤ 65536 →
+      Span m.mem i xs → Fits j xs → Next i n xs → Next (i + length xs) (n + length xs) []
+  walk i n [] _ _ _ _ next = rw (let e : i + length [] ≡ i = omega in e,
+      let e : n + length [] ≡ n = omega in e) next
+  walk i n (x ∷ xs) cap bound src fit next =
+      rw (let e : i + length (x ∷ xs) ≡ i + 1 + length xs = omega in e,
+          let e : n + length (x ∷ xs) ≡ suc n + length xs = omega in e)
+      (walk (i + 1) (suc n) xs omega omega src.1 (suffix x xs fit)
+         (extend i n x xs omega omega src.0 fit next))
+
+mod _ (j : Task) (m : Arena) (i : ℕ) (xs : List ℕ) where
+  stop : Next j m (post m (solve j xs)) i 0 xs
+  stop l h = R.decide 0 0 false omega refl h.left refl refl refl
+      (λ e. absurd grind_qf) (λ _. R.stop {b = body j m (post m (solve j xs))} {r = tail} {k = end}
+         (R.finish _ h.fits h.result (refl, refl)))
+
+  pub checked : i + length xs ≤ 65536 → Span m.mem i xs → Fits j xs →
+      Checked (table j) 0 m 0 i (length xs) (post m (solve j xs))
+  checked cap src fit =
+      let n = length xs in let l = update (start i n) 1 (num (i + n)) in
+      let run = walk j m (post m (solve j xs)) i 0 xs cap omega src fit stop in
+      check (R.begin {j = 0} (build (imm (empty j)) (Source.last j) (Source.score j))
+        i n refl refl refl refl refl refl omega omega
+        (R.plus i n omega omega refl refl refl
+        (R.move (empty j) (base j) refl (literal l _ (base j))
+        (R.move (empty j) (base j) refl (literal (update l 9 (num (empty j))) _ (base j))
+        (R.move 0 omega refl refl (R.move 0 omega refl refl (R.start-loop {b = body j m (post m (solve j xs))} {r = tail}
+          (run _ (record { ptr = refl; offset = refl; left = rw (let e : 0 + n ≡ n = omega in e) refl; result = refl;
+              fits = base j; older = refl })))))))))

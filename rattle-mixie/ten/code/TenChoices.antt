@@ -1,0 +1,124 @@
+-- A feasible score is witnessed by an actual sequence of legal
+-- decisions. These predicates do not mention the solver or registers.
+from Mixer.TenSpec use houses, fees, pairs, products, pay, solve, high, low, gap
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌≤◌
+from native.Nat use mul-le-mul_left
+from native.Bool use ltb
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Bool use Bool, cond, true, false
+from std.Path use refl, ◌≡◌
+
+abbrev pub Scores : Type 1
+Scores = ℕ → Type 0
+
+abbrev unit : ℕ → Scores
+unit n v = v ≡ n
+
+abbrev either : Scores → Scores → Scores
+either p q v = p v ⊎ q v
+
+abbrev gain : ℕ → Scores → Scores
+gain x p v = (s : ℕ) × p s × (v ≡ x + s)
+
+abbrev scale : ℕ → Scores → Scores
+scale x p v = (s : ℕ) × p s × (v ≡ x * s)
+
+-- Independent sets of positions. Taking a house excludes its neighbour.
+abbrev pub loot : List ℕ → Scores
+loot [] = unit 0
+loot (x ∷ []) = either (unit 0) (unit x)
+loot (x ∷ y ∷ xs) = either (loot (y ∷ xs)) (gain x (loot xs))
+
+-- Pay the first stair, then advance one or two steps to the top.
+abbrev pub costs : List ℕ → Scores
+costs [] = unit 0
+costs (x ∷ []) = unit x
+costs (x ∷ y ∷ xs) = either (gain x (costs (y ∷ xs))) (gain x (costs xs))
+
+-- Disjoint adjacent pairs. Unmatched positions have score zero.
+abbrev pub matching : List ℕ → Scores
+matching [] = unit 0
+matching (_ ∷ []) = unit 0
+matching (x ∷ y ∷ xs) = either (matching (y ∷ xs)) (gain (x * y) (matching xs))
+
+-- Cover all items by blocks of size one or two. Multiply the block sums.
+abbrev pub partition : List ℕ → Scores
+partition [] = unit 1
+partition (x ∷ []) = unit x
+partition (x ∷ y ∷ xs) = either (scale x (partition (y ∷ xs))) (scale (x + y) (partition xs))
+
+-- A single costs its price, a pair costs |x-y|, written symmetrically.
+abbrev pub bills : List ℕ → Scores
+bills [] = unit 0
+bills (x ∷ []) = unit x
+bills (x ∷ y ∷ xs) = either (gain x (bills (y ∷ xs))) (gain (x - y + (y - x)) (bills xs))
+
+abbrev pub Greatest : Scores → ℕ → Type 0
+Greatest p v = p v × ((s : ℕ) → p s → s ≤ v)
+
+abbrev pub Least : Scores → ℕ → Type 0
+Least p v = p v × ((s : ℕ) → p s → v ≤ s)
+
+mod _ {p q : Scores} {a b : ℕ} where
+  greatest : Greatest p a → Greatest q b → Greatest (either p q) (high a b)
+  greatest h k = choose (ltb a b) refl
+    where
+      choose : (f : Bool) → ltb a b ≡ f → Greatest (either p q) (cond f b a)
+      choose true e = (inr k.0, λ s r. elim r [
+          inl u ↦ grind_qf (h.1 s u) | inr v ↦ k.1 s v ])
+      choose false e = (inl h.0, λ s r. elim r [
+          inl u ↦ h.1 s u | inr v ↦ grind_qf (k.1 s v) ])
+
+  least : Least p a → Least q b → Least (either p q) (low a b)
+  least h k = choose (ltb a b) refl
+    where
+      choose : (f : Bool) → ltb a b ≡ f → Least (either p q) (cond f a b)
+      choose true e = (inl h.0, λ s r. elim r [
+          inl u ↦ h.1 s u | inr v ↦ grind_qf (k.1 s v) ])
+      choose false e = (inr k.0, λ s r. elim r [
+          inl u ↦ grind_qf (h.1 s u) | inr v ↦ k.1 s v ])
+
+mod _ {p : Scores} {a : ℕ} where
+  reward : (x : ℕ) → Greatest p a → Greatest (gain x p) (x + a)
+  reward x h = ((a, h.0, refl), λ s r. omega (r.2, h.1 _ r.1))
+
+  factor : (x : ℕ) → Greatest p a → Greatest (scale x p) (x * a)
+  factor x h = ((a, h.0, refl), λ s r. omega (r.2, mul-le-mul_left x (h.1 _ r.1)))
+
+  charge : (x : ℕ) → Least p a → Least (gain x p) (x + a)
+  charge x h = ((a, h.0, refl), λ s r. omega (r.2, h.1 _ r.1))
+
+pub nonadjacent : (xs : List ℕ) → Greatest (loot xs) (solve houses xs)
+nonadjacent [] = (refl, λ s h. omega)
+nonadjacent (x ∷ []) = (inr refl, λ s r. elim r [ inl u ↦ omega | inr v ↦ omega ])
+nonadjacent (x ∷ y ∷ xs) = greatest (nonadjacent (y ∷ xs)) (reward x (nonadjacent xs))
+
+pub stair-cost : (xs : List ℕ) → Least (costs xs) (solve fees xs)
+stair-cost [] = (refl, λ s h. omega)
+stair-cost (x ∷ []) = (refl, λ s h. omega)
+stair-cost (x ∷ y ∷ xs) = least (charge x (stair-cost (y ∷ xs))) (charge x (stair-cost xs))
+
+pub take-ends-of-pair : (xs : List ℕ) → Greatest (matching xs) (solve pairs xs)
+take-ends-of-pair [] = (refl, λ s h. omega)
+take-ends-of-pair (x ∷ []) = (refl, λ s h. omega)
+take-ends-of-pair (x ∷ y ∷ xs) = greatest (take-ends-of-pair (y ∷ xs)) (reward (x * y) (take-ends-of-pair xs))
+
+pub segment-products : (xs : List ℕ) → Greatest (partition xs) (solve products xs)
+segment-products [] = (refl, λ s h. omega)
+segment-products (x ∷ []) = (refl, λ s h. omega)
+segment-products (x ∷ y ∷ xs) =
+    greatest (factor x (segment-products (y ∷ xs))) (factor (x + y) (segment-products xs))
+
+distance : (x y : ℕ) → gap x y ≡ x - y + (y - x)
+distance x y = choose (ltb x y) refl
+  where
+    choose : (f : Bool) → ltb x y ≡ f → cond f (y - x) (x - y) ≡ x - y + (y - x)
+    choose true e = grind_qf
+    choose false e = grind_qf
+
+pub pair-or-pay : (xs : List ℕ) → Least (bills xs) (solve pay xs)
+pair-or-pay [] = (refl, λ s h. omega)
+pair-or-pay (x ∷ []) = (refl, λ s h. omega)
+pair-or-pay (x ∷ y ∷ xs) = rw (distance x y)
+    (least (charge x (pair-or-pay (y ∷ xs))) (charge (x - y + (y - x)) (pair-or-pay xs)))

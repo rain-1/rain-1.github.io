@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 102" role="img" aria-label="Mixie with a rattlesnake tail">
+<g stroke="#130d19" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.4">
+<path fill="#9e43f0" d="M32 50C6 44 -6 82 13 94Q26 102 39 92Q46 106 64 95C90 106 117 86 110 61Q107 54 100 59Q96 74 87 70L82 57Z"/>
+<path d="M37 78C36 59 10 69 16 81Q20 88 25 81M38 92Q32 86 37 78M64 95C76 84 60 72 52 82Q49 86 54 88" fill="none"/>
+<path fill="#b9f847" d="M99 62Q92 58 99 51Q96 44 104 42C104 29 123 34 119 46Q123 51 117 57Q119 64 113 66Z"/>
+<path d="M99 51L117 57M104 42L119 46M111 23L115 17M101 26L99 20" fill="none" stroke-width="3.6"/>
+<path fill="#a5f83f" d="M8 62Q3 45 26 29Q39 20 57 23Q91 26 94 64C93 72 89 74 83 69C76 61 74 78 67 72C62 66 64 61 58 63C51 64 56 73 47 73C39 73 46 61 38 61C31 61 34 69 28 68C20 66 26 59 19 59C14 59 12 68 8 62Z"/>
+<path d="M29 50Q17 47 4 52L11 55L6 63Q18 57 33 56" fill="#ff4161" stroke-width="3.4"/>
+<path d="M27 41Q43 48 64 45C61 67 29 62 27 41Z" fill="#fffbed" stroke-width="3.3"/>
+<path d="M38 45L36 56M47 46L46 59M56 46L55 58" stroke-width="2.6"/>
+<g fill="#fffbee" stroke-width="3.8">
+<circle cx="45" cy="15" r="12"/><circle cx="65" cy="17" r="12"/>
+<circle cx="32" cy="26" r="11.5"/><circle cx="51" cy="28" r="12"/><circle cx="70" cy="30" r="11"/>
+</g></g><g fill="#130d19"><circle cx="41" cy="14" r="5"/><circle cx="62" cy="16" r="5"/><circle cx="28" cy="26" r="5.6"/><circle cx="47" cy="28" r="6"/><circle cx="66" cy="30" r="5.4"/><path d="M78 80L85 74L92 79L86 86ZM94 77L98 69L105 70L101 78Z"/></g>
+<path fill="#3ec337" d="M70 53Q77 42 84 52Q76 49 70 53M67 59Q73 50 78 58Q72 56 67 59"/>
+</svg>

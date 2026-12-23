@@ -1,0 +1,104 @@
+-- Mathematical answers over naturals. The executables use u64, so
+-- check every intermediate candidate, including losing alternatives.
+from Mixer.StageBytes use Word
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌
+from native.Bool use eqb, ltb, leb
+from std.Bool use Bool, cond, true, false
+from std.List use List, [], ◌∷◌
+
+pub data Task : Type 0 where
+  houses : Task
+  fees : Task
+  pairs : Task
+  products : Task
+  pay : Task
+  bridge : Task
+  tiles : Task
+  digits : Task
+
+abbrev pub high : ℕ → ℕ → ℕ
+high a b = cond (ltb a b) b a
+
+abbrev pub low : ℕ → ℕ → ℕ
+low a b = cond (ltb a b) a b
+
+abbrev pub gap : ℕ → ℕ → ℕ
+gap a b = cond (ltb a b) (b - a) (a - b)
+
+abbrev pub empty : Task → ℕ
+empty houses = 0
+empty fees = 0
+empty pairs = 0
+empty pay = 0
+empty _ = 1
+
+abbrev pub single : Task → ℕ → ℕ
+single pairs _ = 0
+single bridge x = cond (eqb x 1) 0 1
+single tiles _ = 1
+single digits x = cond (eqb x 0) 0 1
+single _ x = x
+
+abbrev pub combine : Task → ℕ → ℕ → ℕ → ℕ → ℕ
+combine houses x _ a b = high a (x + b)
+combine fees x _ a b = low (x + a) (x + b)
+combine pairs x y a b = high a (x * y + b)
+combine products x y a b = high (x * a) ((x + y) * b)
+combine pay x y a b = low (x + a) (gap x y + b)
+combine bridge x _ a b = cond (eqb x 1) 0 (a + b)
+combine tiles x y a b = cond (eqb x 1) a (cond (eqb y 1) a (a + b))
+combine digits x y a b = cond (eqb x 0) 0 (cond (leb (10 * x + y) 26) (a + b) a)
+
+abbrev pub solve : Task → List ℕ → ℕ
+solve j [] = empty j
+solve j (x ∷ []) = single j x
+solve j (x ∷ y ∷ xs) = combine j x y (solve j (y ∷ xs)) (solve j xs)
+
+abbrev pub room : Task → ℕ → ℕ → ℕ → ℕ → Type 0
+room houses x _ _ b = Word (x + b)
+room fees x _ a b = Word (x + a) × Word (x + b)
+room pairs x y _ b = Word (x * y) × Word (x * y + b)
+room products x y a b = Word (x + y) × Word (x * a) × Word ((x + y) * b)
+room pay x y a b = Word (x + a) × Word (gap x y + b)
+room digits x y a b = Word (10 * x) × Word (10 * x + y) × Word (a + b)
+room _ _ _ a b = Word (a + b)
+
+abbrev pub Fits : Task → List ℕ → Type 0
+Fits _ [] = Unit
+Fits _ (_ ∷ []) = Unit
+Fits j (x ∷ y ∷ xs) = Fits j (y ∷ xs) × Fits j xs ×
+    room j x y (solve j (y ∷ xs)) (solve j xs)
+
+pub base : (j : Task) → Word (empty j)
+base houses = omega
+base fees = omega
+base pairs = omega
+base products = omega
+base pay = omega
+base bridge = omega
+base tiles = omega
+base digits = omega
+
+pub select : (f : Bool) (a b : ℕ) → Word a → Word b → Word (cond f a b)
+select true _ _ ha _ = ha
+select false _ _ _ hb = hb
+
+pub lone : (j : Task) (x : ℕ) → Word x → Word (single j x)
+lone houses _ h = h
+lone fees _ h = h
+lone pairs _ _ = omega
+lone products _ h = h
+lone pay _ h = h
+lone bridge _ _ = select _ 0 1 omega omega
+lone tiles _ _ = omega
+lone digits _ _ = select _ 0 1 omega omega
+
+pub step : (j : Task) (x y a b : ℕ) → Word a → Word b → room j x y a b → Word (combine j x y a b)
+step houses _ _ _ _ ha _ h = select _ _ _ h ha
+step fees _ _ _ _ _ _ h = select _ _ _ h.0 h.1
+step pairs _ _ _ _ ha _ h = select _ _ _ h.1 ha
+step products _ _ _ _ _ _ h = select _ _ _ h.2 h.1
+step pay _ _ _ _ _ _ h = select _ _ _ h.0 h.1
+step bridge _ _ _ _ _ _ h = select _ 0 _ omega h
+step tiles _ _ _ _ ha _ h = select _ _ _ ha (select _ _ _ ha h)
+step digits _ _ _ _ ha _ h = select _ 0 _ omega (select _ _ _ h.2 ha)

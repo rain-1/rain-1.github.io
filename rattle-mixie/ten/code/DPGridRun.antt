@@ -1,0 +1,80 @@
+-- Machine-level induction over completed rows. No call budget, extra
+-- memory, or assumptions about the initial bytes of the arena.
+use Mixer.TenBounds as B
+use Mixer.FrameRules as R
+use Mixer.StageScalar as U
+use Mixer.DPRow as Row
+use Mixer.TenGrid as G
+use Mixer.MIRPrior as Pred
+from Mixer.DPGrid use C, border, reg, test, tail, init, main, table
+from Mixer.DPRow use ts
+from Mixer.FrameOps use Checked, check
+from Mixer.FrameArena use Arena
+from Mixer.StageRules use Reads, K, end, more
+from Mixer.TenRules use post
+from Mixer.Arena use num
+from Mixer.Words use word
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌, ◌≤◌, ◌<◌
+from RattleLanguage.Syntax use Body, copy, skip
+from RattleDenotation.Expressions use Locals, update
+from native.List use length
+from native.Bool use eqb
+from std.Bool use Bool, true, false, not
+from std.Path use refl, ◌≡◌
+
+mod _ (b : Bool) (m : Arena) (x y : ℕ) (size : x + y ≤ 40) where
+  abbrev P : R.Post
+  P = post m (C b x y)
+
+  abbrev again : K
+  again = R.cycle ts (test b) tail end
+
+  walk : (n i : ℕ) → i + n ≡ x → (l : Locals) → Reads l (copy 1) n →
+      Reads l (copy 2) y → Reads l (copy 5) (C b i y) → Row.Row b i y l →
+      R.Goal (table b) 0 m ts (test b) l again P
+  walk zero i e l a t v row =
+      R.decide 0 0 false omega refl a refl refl refl
+        (λ f. absurd grind_qf) (λ _. R.stop {b = test b} {r = tail} {k = end}
+          (R.finish (C b x y) (B.grid b x y size)
+            (rw (let z : x ≡ i = omega in z) v) (refl, refl)))
+  walk (suc n) i e l a t v row =
+      R.decide (suc n) 0 (not (eqb (suc n) 0)) omega refl a refl (U.different _ _) refl
+        (λ _. R.calc (suc n) 1 (num n) word omega refl (U.typed n omega) a refl
+           (Pred.minus (suc n) 0 n omega omega omega) refl
+          (R.move 1 omega refl refl (R.move 1 omega refl refl
+          (Row.run b i y n m P omega 40 0 omega omega _
+            (record { x = refl; width = t; left = refl; diagonal = rw (border b i) refl;
+              fresh = λ q h. absurd omega;
+              old = λ q _ h. rw (let z : eqb (reg q) 6 ≡ false = grind_qf in z,
+                 let z : eqb (reg q) 5 ≡ false = grind_qf in z, let z : eqb (reg q) 1 ≡ false = grind_qf in z,
+                 let z : eqb (reg q) 3 ≡ false = grind_qf in z) (row q h) })
+            (more ts skip again) (λ u w. R.pop {k = again} {r = skip}
+              (R.next {b = test b} {r = tail} {k = end}
+                (walk n (suc i) omega u w.0 w.1 w.2 w.3)))))))
+        (λ f. absurd grind_qf)
+
+  fill : (d : ℕ) (l : Locals) → d ≤ 40 → Reads l (copy 1) x → Reads l (copy 2) y →
+      ((q : ℕ) → d ≤ q → q < y → Reads l (copy (reg q)) 1) →
+      (r : Body) → ((u : Locals) → Reads u (copy 1) x → Reads u (copy 2) y → Row.Row b 0 y u →
+         R.Goal (table b) 0 m ts r u end P) →
+      R.Goal (table b) 0 m ts (init d r) l end P
+  fill zero l _ a t row r next = next l a t (λ q h. row q omega h)
+  fill (suc d) l small a t row r next =
+      R.move 1 omega (Row.typed d omega) refl
+        (fill d _ omega
+           (rw (let z : eqb 1 (reg d) ≡ false = grind_qf in z) a)
+           (rw (let z : eqb 2 (reg d) ≡ false = grind_qf in z) t)
+           (λ q h z. write q h z (eqb q d) refl) r next)
+    where
+      write : (q : ℕ) → d ≤ q → q < y → (f : Bool) → eqb q d ≡ f →
+          Reads (update l (reg d) (num 1)) (copy (reg q)) 1
+      write q h z true e = rw (let w : q ≡ d = grind_qf in w) (Row.read l d 1)
+      write q h z false e = Row.keep l d 1 q 1 (λ u. absurd grind_qf) (row q grind_qf z)
+
+  pub checked : Checked (table b) 0 m 0 x y (post m (length (G.walks b (x + y) x y)))
+  checked = rw (G.enumeration b (x + y) x y)
+      (check (R.begin {j = 0} (main b) x y refl refl refl refl refl refl omega omega
+        (fill 40 _ omega refl refl (λ q h z. absurd omega) _
+          (λ u a t row. R.move 1 omega refl refl (R.start-loop {b = test b} {r = tail}
+             (walk x 0 omega _ a t refl
+               (λ q h. rw (let z : eqb (reg q) 5 ≡ false = grind_qf in z) (row q h))))))))

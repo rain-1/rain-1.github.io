@@ -1,0 +1,74 @@
+-- Public contracts for the ten unoptimized benchmark programs.
+-- Each conclusion includes a bounded Rattle machine execution and
+-- quantifies over every successful replay, including the final memory.
+use Mixer.FrameRules as R
+use Mixer.FrameOps as O
+use Mixer.TenRun as Run
+use Mixer.TenChoices as C
+use Mixer.TenRoutes as T
+use Mixer.TenGrid as G
+use Mixer.TenBounds as B
+from Mixer.TenSpec use Task, houses, fees, pairs, products, pay, bridge, tiles, digits, solve, Fits
+from Mixer.TenMIR use table
+from Mixer.TenRules use post
+from Mixer.FrameArena use Arena
+from Mixer.ReflectMemory use Span
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.List use length
+from std.List use List
+from std.Bool use true, false
+from std.Path use sym, ◌≡◌
+
+mod _ (m : Arena) (i : ℕ) (xs : List ℕ) (cap : i + length xs ≤ 65536) (src : Span m.mem i xs) where
+  abbrev pub Solves : Task → (ℕ → Type 0) → Type 1
+  Solves j p = O.Checked (table j) (length xs) m 0 i (length xs) (λ z v. (z ≡ m) × p v)
+
+  certify : (j : Task) (p : ℕ → Type 0) → p (solve j xs) → Fits j xs → Solves j p
+  certify j p proof fit =
+      let h = Run.checked j m i xs cap src fit in
+      let g : R.Entry (table j) (length xs) m 0 i (length xs) (post m (solve j xs)) =
+          record { out = h.out; result = h.result; spec = h.spec; proof = h.exact } in
+      O.check (R.weaken g (λ z v ok. (ok.0, rw ok.1 proof)))
+
+  pub nonadjacent : Fits houses xs → Solves houses (C.Greatest (C.loot xs))
+  nonadjacent = certify houses _ (C.nonadjacent xs)
+
+  pub stair-cost : Fits fees xs → Solves fees (C.Least (C.costs xs))
+  stair-cost = certify fees _ (C.stair-cost xs)
+
+  pub take-ends-of-pair : Fits pairs xs → Solves pairs (C.Greatest (C.matching xs))
+  take-ends-of-pair = certify pairs _ (C.take-ends-of-pair xs)
+
+  pub segment-products : Fits products xs → Solves products (C.Greatest (C.partition xs))
+  segment-products = certify products _ (C.segment-products xs)
+
+  pub pair-or-pay : Fits pay xs → Solves pay (C.Least (C.bills xs))
+  pair-or-pay = certify pay _ (C.pair-or-pay xs)
+
+  pub broken-bridge : Fits bridge xs → Solves bridge (λ v. v ≡ length (T.crossings xs))
+  broken-bridge = certify bridge _ (sym (T.broken-bridge xs))
+
+  pub tilings-with-holes : Fits tiles xs → Solves tiles (λ v. v ≡ length (T.coverings xs))
+  tilings-with-holes = certify tiles _ (sym (T.tilings-with-holes xs))
+
+  pub decode-digits : B.Decimal xs → Fits digits xs → Solves digits (λ v. v ≡ length (T.readings xs))
+  decode-digits _ = certify digits _ (sym (T.decode-digits xs))
+
+  -- In this common domain the proofs discharge all overflow obligations.
+  pub arrays : length xs ≤ 19 → B.Decimal xs →
+      Solves houses (C.Greatest (C.loot xs)) × Solves fees (C.Least (C.costs xs)) ×
+      Solves pairs (C.Greatest (C.matching xs)) × Solves products (C.Greatest (C.partition xs)) ×
+      Solves pay (C.Least (C.bills xs)) × Solves bridge (λ v. v ≡ length (T.crossings xs)) ×
+      Solves tiles (λ v. v ≡ length (T.coverings xs)) × Solves digits (λ v. v ≡ length (T.readings xs))
+  arrays small h =
+      let fits = λ (j : Task). (B.array j xs small h).0 in
+      (nonadjacent (fits houses), stair-cost (fits fees), take-ends-of-pair (fits pairs),
+       segment-products (fits products), pair-or-pay (fits pay), broken-bridge (fits bridge),
+       tilings-with-holes (fits tiles), decode-digits h (fits digits))
+
+mod _ (m : Arena) (x y : ℕ) (size : x + y ≤ 40) where
+  pub paths : O.Checked (G.table false) (x + y) m 0 x y (post m (length (G.walks false (x + y) x y)))
+  paths = G.checked m false x y omega omega (B.grid false x y size)
+
+  pub delannoy : O.Checked (G.table true) (x + y) m 0 x y (post m (length (G.walks true (x + y) x y)))
+  delannoy = G.checked m true x y omega omega (B.grid true x y size)

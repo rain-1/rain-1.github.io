@@ -1,0 +1,134 @@
+-- Plain lattice paths and Delannoy paths. Dimensions count steps,
+-- so an axis has exactly one route. A diagonal consumes both axes.
+use Mixer.FrameRules as R
+use Mixer.StageScalar as U
+use Mixer.MIRPrior as Pred
+from Mixer.FrameOps use Checked, check
+from Mixer.FrameArena use Arena
+from Mixer.StageBytes use Word
+from Mixer.StageRules use end, Reads, K
+from Mixer.StageAddress use pointer
+from RattleDenotation.Expressions use Locals
+from std.Option use some
+from Mixer.TenRules use post, plus, child, exact, Exact
+from Mixer.TenMIR use done, calc, choose, recur
+from Mixer.TenRoutes use Routes, prefix, size
+from Mixer.Arena use num
+from Mixer.Words use word, make, imm
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌, ◌≤◌
+from RattleLanguage.Syntax use Function, Body, Statement, eq, add, sub, wrapping, copy, seq, skip, local_types
+from native.Bool use eqb
+from native.List use length, length-append
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Bool use Bool, cond, true, false
+from std.Path use refl, ◌≡◌
+
+-- Enumerate the legal move strings. Tags 1, 2 and 3 denote horizontal,
+-- vertical and diagonal moves. With d >= x+y the cutoff is unreachable.
+abbrev axis : ℕ → ℕ → List ℕ
+axis _ zero = []
+axis t (suc n) = t ∷ axis t n
+
+abbrev pub walks : Bool → ℕ → ℕ → ℕ → Routes
+walks _ _ zero y = [ axis 2 y ]
+walks _ _ (suc x) zero = [ axis 1 (suc x) ]
+walks _ zero (suc x) (suc y) = []
+walks b (suc d) (suc x) (suc y) =
+    (prefix 1 (walks b d x (suc y)) ++ prefix 2 (walks b d (suc x) y)) ++
+    cond b (prefix 3 (walks b d x y)) []
+
+abbrev pub total : Bool → ℕ → ℕ → ℕ → ℕ
+total false a b _ = a + b
+total true a b c = a + b + c
+
+abbrev pub count : Bool → ℕ → ℕ → ℕ → ℕ
+count _ _ zero y = 1
+count _ _ (suc x) zero = 1
+count _ zero (suc x) (suc y) = 0
+count b (suc d) (suc x) (suc y) =
+    total b (count b d x (suc y)) (count b d (suc x) y) (count b d x y)
+
+sum : (b : Bool) (p q r : Routes) → length ((prefix 1 p ++ prefix 2 q) ++ cond b (prefix 3 r) []) ≡
+    total b (length p) (length q) (length r)
+sum false p q r = rw (length-append (prefix 1 p ++ prefix 2 q) [], length-append (prefix 1 p) (prefix 2 q),
+    size 1 p, size 2 q) omega
+sum true p q r = rw (length-append (prefix 1 p ++ prefix 2 q) (prefix 3 r),
+    length-append (prefix 1 p) (prefix 2 q), size 1 p, size 2 q, size 3 r) refl
+
+pub enumeration : (b : Bool) (d x y : ℕ) → length (walks b d x y) ≡ count b d x y
+enumeration _ _ zero _ = refl
+enumeration _ _ (suc _) zero = refl
+enumeration _ zero (suc _) (suc _) = refl
+enumeration b (suc d) (suc x) (suc y) =
+    rw (sum b (walks b d x (suc y)) (walks b d (suc x) y) (walks b d x y),
+        enumeration b d x (suc y), enumeration b d (suc x) y, enumeration b d x y) refl
+
+abbrev finish : Bool → Body
+finish false = done (copy 9)
+finish true = recur 10 5 6 (calc 11 (add wrapping) (copy 9) (copy 10) (done (copy 11)))
+
+abbrev pub main : Bool → Function
+main b = make 7 (calc 3 eq (copy 1) (imm 0) (seq (Statement.cond (copy 3) skip
+    (choose eq (copy 2) (imm 0) (done (imm 1))
+      (calc 5 (sub wrapping) (copy 1) (imm 1)
+      (calc 6 (sub wrapping) (copy 2) (imm 1)
+      (recur 7 5 2 (recur 8 1 6 (calc 9 (add wrapping) (copy 7) (copy 8) (finish b))))))))
+    (done (imm 1))))
+
+abbrev pub table : Bool → List Function
+table b = [ main b ]
+
+part : (b : Bool) (x y z : ℕ) → Word (total b x y z) → Word (x + y)
+part false x y z h = h
+part true x y z h = omega
+
+mod _ (m : Arena) where
+  last : (d x y a b c : ℕ) (l : Locals) (k : K) → l 0 ≡ some (pointer 65536) →
+      Reads l (copy 5) x → Reads l (copy 6) y → Reads l (copy 9) (a + b) →
+      (diag : Bool) → Word (total diag a b c) →
+      (diag ≡ true → Word c → Exact (table diag) d m x y c) →
+      R.Goal (table diag) (suc d) m (local_types (main diag)) (finish diag) l k (post m (total diag a b c))
+  last d x y a b c l k base rx ry r false w _ = R.finish _ w r (refl, refl)
+  last d x y a b c l k base rx ry r true w more =
+      let wc : Word c = omega in
+      let g = child {fs = table true} {d = d} {m = m} {i = x} {n = y} {v = c} (more refl wc) in
+      R.invoke x y refl base rx ry g wc
+       (R.calc (a + b) c (num (a + b + c)) word omega refl (U.typed _ w) r refl (plus _ _ w) refl
+         (R.finish _ w refl (refl, refl)))
+
+  pub run : (b : Bool) (d x y : ℕ) → x + y ≤ d → Word x → Word y → Word (count b d x y) →
+      Exact (table b) d m x y (count b d x y)
+  run b d zero y dep wx wy w =
+      exact {m = m} {i = 0} {n = y} (R.begin {j = 0} (main b) 0 y refl refl refl refl refl refl wx wy
+       (R.decide 0 0 true wx refl refl refl refl refl
+        (λ _. R.pop {k = end} {r = done (imm 1)} (R.finish 1 omega refl (refl, refl)))
+        (λ e. absurd grind_qf)))
+  run b d (suc x) zero dep wx wy w =
+      exact {m = m} {i = suc x} {n = 0} (R.begin {j = 0} (main b) (suc x) 0 refl refl refl refl refl refl wx wy
+       (R.decide (suc x) 0 (eqb (suc x) 0) wx refl refl refl (U.equal _ _) refl
+        (λ e. absurd grind_qf) (λ _. R.decide 0 0 true wy refl refl refl refl refl
+          (λ _. R.finish 1 omega refl (refl, refl)) (λ e. absurd grind_qf))))
+  run b zero (suc x) (suc y) dep _ _ _ = absurd omega
+  run b (suc d) (suc x) (suc y) dep wx wy w =
+      let a = count b d x (suc y) in let t = count b d (suc x) y in let c = count b d x y in
+      let room = part b a t c w in
+      let left = child {fs = table b} {d = d} {m = m} {i = x} {n = suc y} {v = a}
+          (run b d x (suc y) omega omega wy omega) in
+      let right = child {fs = table b} {d = d} {m = m} {i = suc x} {n = y} {v = t}
+          (run b d (suc x) y omega wx omega omega) in
+      exact {m = m} {i = suc x} {n = suc y}
+       (R.begin {j = 0} (main b) (suc x) (suc y) refl refl refl refl refl refl wx wy
+       (R.decide (suc x) 0 (eqb (suc x) 0) wx refl refl refl (U.equal _ _) refl
+        (λ e. absurd grind_qf) (λ _. R.decide (suc y) 0 (eqb (suc y) 0) wy refl refl refl (U.equal _ _) refl
+         (λ e. absurd grind_qf) (λ _.
+         R.calc (suc x) 1 (num x) word wx refl (U.typed x omega) refl refl (Pred.minus _ 0 x wx omega omega) refl
+         (R.calc (suc y) 1 (num y) word wy refl (U.typed y omega) refl refl (Pred.minus _ 0 y wy omega omega) refl
+         (R.invoke x (suc y) refl refl refl refl left omega
+         (R.invoke (suc x) y refl refl refl refl right omega
+         (R.calc a t (num (a + t)) word omega refl (U.typed _ room) refl refl (plus _ _ room) refl
+          (last d x y a t c _ _ refl refl refl refl b w (λ _ wc. run b d x y omega omega omega wc))))))))))
+
+  pub checked : (b : Bool) (x y : ℕ) → Word x → Word y → Word (count b (x + y) x y) →
+      Checked (table b) (x + y) m 0 x y (post m (length (walks b (x + y) x y)))
+  checked b x y wx wy w = rw (enumeration b (x + y) x y)
+      (check (child {m = m} {i = x} {n = y} (run b (x + y) x y omega wx wy w)))

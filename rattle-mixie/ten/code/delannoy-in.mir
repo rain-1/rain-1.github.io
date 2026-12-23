@@ -1,0 +1,16 @@
+[ make 7
+  (seq (assign 3 (binary eq (int u64) (copy 1) (constant (int u64) 0)))
+  (seq (cond (copy 3)
+    skip
+    (seq (assign 3 (binary eq (int u64) (copy 2) (constant (int u64) 0)))
+    (seq (cond (copy 3)
+      (seq (return (constant (int u64) 1)) skip)
+      (seq (assign 5 (binary (sub wrapping) (int u64) (copy 1) (constant (int u64) 1)))
+      (seq (assign 6 (binary (sub wrapping) (int u64) (copy 2) (constant (int u64) 1)))
+      (seq (call 7 (function 0 []) [ (copy 0), (copy 5), (copy 2) ])
+      (seq (call 8 (function 0 []) [ (copy 0), (copy 1), (copy 6) ])
+      (seq (assign 9 (binary (add wrapping) (int u64) (copy 7) (copy 8)))
+      (seq (call 10 (function 0 []) [ (copy 0), (copy 5), (copy 6) ])
+      (seq (assign 11 (binary (add wrapping) (int u64) (copy 9) (copy 10)))
+      (seq (return (copy 11)) skip))))))))) skip)))
+  (seq (return (constant (int u64) 1)) skip))) ]

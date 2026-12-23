@@ -1,0 +1,62 @@
+-- Connect both machine runs to one another. Transport any existing
+-- verified result predicate using uniqueness of the source replay.
+use Mixer.FrameRules as R
+use Mixer.FrameOps as O
+use Mixer.TenRun as Source
+use Mixer.TenGrid as G
+use Mixer.TenBounds as B
+use Mixer.DPArrayRun as Array
+use Mixer.DPGridRun as Grid
+use Mixer.DPProof as Proof
+from Mixer.FrameBudget use replay
+from Mixer.DP use propose
+from Mixer.TenRules use post
+from Mixer.TenMIR use table
+from Mixer.TenSpec use Task, Fits, solve
+from Mixer.FrameArena use Arena
+from Mixer.ReflectMemory use Span
+from RattleLanguage.Value use Value, int
+from RattleLanguage.Syntax use Function
+from RattleIntegers.Integer use pos
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.List use length
+from std.List use List
+from std.Bool use Bool
+from std.Path use ap, sym, ◌∙◌, ◌≡◌
+
+abbrev natural : Value → ℕ
+natural (int _ (pos n)) = n
+natural _ = 0
+
+pub record Verified (fs gs : List Function) (d : ℕ) (m : Arena) (x y v : ℕ) : Type 1 where
+  pub source : O.Checked fs d m 0 x y (post m v)
+  pub target : O.Checked gs 0 m 0 x y (post m v)
+  pub output : Proof.Output gs
+
+mod _ {fs gs : List Function} {d : ℕ} {m : Arena} {x y v : ℕ} (h : Verified fs gs d m x y v) where
+  pub same : (h.source.result ≡ h.target.result) × (h.source.out ≡ h.target.out)
+  same = (h.source.spec.1 ∙ sym h.target.spec.1, h.source.spec.0 ∙ sym h.target.spec.0)
+
+  pub transfer : (p : ℕ → Type 0) →
+      O.Checked fs d m 0 x y (λ z r. (z ≡ m) × p r) →
+      O.Checked gs 0 m 0 x y (λ z r. (z ≡ m) × p r)
+  transfer p prior =
+      let equal : h.target.result ≡ prior.result =
+          sym same.0 ∙ ap natural (prior.only _ _ (replay h.source.exact.path)).0 in
+      let g : R.Entry gs 0 m 0 x y (post m v) = record {
+          out = h.target.out; result = h.target.result; spec = h.target.spec; proof = h.target.exact } in
+      O.check (R.weaken g (λ z r ok. (ok.0, rw (ok.1, ← h.target.spec.1, equal) prior.spec.1)))
+
+pub array : (j : Task) (m : Arena) (i : ℕ) (xs : List ℕ) → i + length xs ≤ 65536 →
+    Span m.mem i xs → Fits j xs → Verified (table j) (propose (table j)) (length xs) m i (length xs) (solve j xs)
+array j m i xs cap src fit = record {
+    source = Source.checked j m i xs cap src fit;
+    target = rw (Proof.array j) (Array.checked j m i xs cap src fit);
+    output = rw (Proof.array j) (Proof.scans j) }
+
+pub grid : (b : Bool) (m : Arena) (x y : ℕ) → x + y ≤ 40 →
+    Verified (G.table b) (propose (G.table b)) (x + y) m x y (length (G.walks b (x + y) x y))
+grid b m x y size = record {
+    source = G.checked m b x y omega omega (B.grid b x y size);
+    target = rw (Proof.grid b) (Grid.checked b m x y size);
+    output = rw (Proof.grid b) (Proof.rows b) }
