@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirty Letters</title>
+<meta name="claude:search" content="Launch website for Thirty Letters, an original cosy Game Boy Advance game about a letter-carrier in a terraced mountain town. Shows the animated title screen in a handheld drawing, a gallery of screenshots, a player for the game's music, the cartridge label and the printed manual, and a download of the ROM and print kit. Looks like a snowy postal broadside in pixel art.">
+<link rel="artifact-thumbnail" href="img/thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and warm: a launch for a small, careful handheld game
+   IDEA a postal broadside from Nonesuch on Lantern Night: snow-white paper, the Wardens' blue, post red, larch gold
+   PICTURE the real title screen, turning from day to night, in an original handheld drawn in the Wardens' blue
+   COLOUR snow #fbfbfd ground, ink #2c2038, Wardens' blue #3f5c9e, post red #d9473d, larch gold #e8a842; night #15163a
+   TYPE Pixelify Sans for names and headings (the game is lettered in pixels) + Alegreya for reading, as in the manual
+   LAYOUT laptop: dusk band with the handheld centred and the pitch beneath; phone: handheld full width, pitch, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfd,#15163a);--ink:light-dark(#2c2038,#eeeaf6);--soft:light-dark(#5b5068,#b9b2cf);--blue:light-dark(#3f5c9e,#8fa8e8);--red:#d9473d;--gold:#e8a842;--card:light-dark(#ffffff,#1e2050);--rule:light-dark(#e3e0ea,#2f3266);--band:light-dark(#eef1f8,#1b1c48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+img{max-width:100%;display:block}
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+h1,h2,h3,.disp{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;letter-spacing:.01em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,44px);margin:0 0 .4em}
+h3{font-size:21px;margin:0 0 .3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--blue)}
+.band{padding-block:clamp(36px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px max(5vw,16px)}
+nav .disp{font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;gap:10px;align-items:center}
+nav .stamp{width:22px;height:22px;background:var(--red);border-radius:3px;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px var(--red)}
+nav a.l{color:var(--soft);text-decoration:none;font-size:16px;padding:6px 0}
+nav a.l:hover{color:var(--ink)}
+.hero{background:linear-gradient(#2a2766,#6b4d8c 58%,#e2a2a0);color:#fff8ee;padding-bottom:clamp(30px,4vw,56px)}
+.dev{margin:0 auto;max-width:860px;background:linear-gradient(#5875b8,#3f5c9e 40%,#334d88);border-radius:26px 26px 60px 60px/26px 26px 40px 40px;padding:clamp(14px,2.4vw,26px) clamp(14px,7vw,96px);position:relative;box-shadow:0 2px 0 #6d8ac8 inset,0 -6px 0 #2a3f72 inset,0 26px 40px rgba(20,10,40,.45)}
+.dev::before,.dev::after{content:"";position:absolute;top:50%;translate:0 -50%;width:clamp(28px,5vw,62px);aspect-ratio:1;border-radius:50%}
+.dev::before{left:clamp(-2px,1.2vw,18px);background:conic-gradient(from 45deg,#232744 0 25%,#2d3355 0 50%,#232744 0 75%,#2d3355 0);clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.dev::after{right:clamp(-2px,1.2vw,18px);background:radial-gradient(circle at 70% 30%,#e8665d 0 30%,transparent 31%),radial-gradient(circle at 28% 66%,#e8665d 0 30%,transparent 31%)}
+.screen{background:#1b1830;border-radius:10px;padding:clamp(6px,1.3vw,14px);box-shadow:0 0 0 2px #2a3f72}
+.screen img{width:100%;aspect-ratio:3/2;border-radius:2px}
+.devlabel{display:flex;justify-content:space-between;font:600 12px/1 "Pixelify Sans",monospace;color:#c9d5f2;margin-top:10px;letter-spacing:.04em}
+.pitch{max-width:820px;margin:clamp(22px,3vw,34px) auto 0;text-align:center}
+.pitch p{margin:0 auto 18px;font-size:clamp(18px,2.1vw,22px);max-width:56ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{font:700 17px/1 "Pixelify Sans",monospace;min-height:46px;padding:14px 20px;border-radius:6px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #9b2e28}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff8ee;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:active{translate:0 2px}
+.seasons{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.seasons button{font:600 14px "Pixelify Sans",monospace;background:none;border:1px solid rgba(255,255,255,.5);color:#fff8ee;border-radius:20px;padding:8px 14px;min-height:36px;cursor:pointer}
+.seasons button[aria-pressed=true]{background:#fff8ee;color:#2a2766}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.shot{border-radius:6px;box-shadow:0 0 0 1px var(--rule),0 10px 24px rgba(40,30,70,.12)}
+.addr{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.addr span{font:600 15px "Pixelify Sans",monospace;background:var(--band);border-radius:4px;padding:6px 10px}
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78vw,480px);margin:0;scroll-snap-align:start}
+.gal figcaption{font-size:16px;color:var(--soft);margin-top:10px}
+.gal figcaption b{color:var(--ink);font-family:"Pixelify Sans",monospace;font-weight:600}
+.galhead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 20px "Pixelify Sans",monospace;cursor:pointer}
+.music{background:var(--band)}
+.player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.stairs{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:8px;background:var(--card);border:2px solid transparent;cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-height:56px}
+.step[aria-pressed=true]{border-color:var(--red)}
+.step .n{font:700 15px "Pixelify Sans",monospace;color:var(--blue);width:3.6em}
+.step .bars{display:flex;gap:3px}
+.step .bars i{width:8px;height:18px;background:var(--rule);border-radius:1px}
+.step .bars i.on{background:var(--red)}
+.step small{display:block;color:var(--soft);font-size:15px}
+.others{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.others button{font:600 15px "Pixelify Sans",monospace;padding:10px 14px;min-height:44px;border-radius:6px;border:2px solid var(--blue);background:var(--card);color:var(--ink);cursor:pointer}
+.others button[aria-pressed=true]{background:var(--blue);color:#fff}
+.now{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:16px;color:var(--soft)}
+.now button{width:46px;height:46px;border-radius:50%;border:0;background:var(--red);color:#fff;font:700 16px "Pixelify Sans",monospace;cursor:pointer}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,34px)}
+.feat img{margin-bottom:12px}
+.feat p{font-size:16px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:18px;border-block:2px solid var(--ink);padding:18px 0;margin-top:30px}
+.nums div{font-size:15px;color:var(--soft)}
+.nums b{display:block;font:700 clamp(28px,3.4vw,40px)/1.1 "Pixelify Sans",monospace;color:var(--ink)}
+.cart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.labels{display:grid;gap:14px}
+.labels img{border-radius:4px;box-shadow:0 0 0 1px var(--rule)}
+.pages{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.pages img{flex:0 0 min(42vw,220px);scroll-snap-align:start;box-shadow:0 0 0 1px var(--rule),0 6px 16px rgba(40,30,70,.12);border-radius:2px}
+.kit{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:20px;margin-top:22px}
+.kit ul{margin:.3em 0 1em;padding-left:1.2em;font-size:16px}
+.msg{font-size:15px;color:var(--soft);margin-top:10px;min-height:1.4em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 15px "Pixelify Sans",monospace;color:var(--soft)}
+td:first-child{white-space:nowrap;font-weight:700}
+footer{background:#2a2766;color:#e8e2f4;text-align:center}
+footer p{margin:0 auto .4em}
+footer .disp{font-size:24px;color:#fff8ee}
+@media(max-width:860px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.two,.player,.cart{grid-template-columns:minmax(0,1fr)}.two .shot{order:-1}nav a.l{font-size:15px}}
+@media(max-width:520px){.feats{grid-template-columns:minmax(0,1fr)}.dev{border-radius:18px 18px 36px 36px;padding-inline:12px}.dev::before,.dev::after{display:none}}
+@media(prefers-reduced-motion:reduce){.btn:active{translate:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="disp" href="#top"><span class="stamp" aria-hidden="true"></span>Thirty Letters</a>
+  <a class="l" href="#story">The sack</a><a class="l" href="#screens">Screens</a><a class="l" href="#music">Music</a><a class="l" href="#machine">The machine</a><a class="l" href="#cartridge">Cartridge</a><a class="l" href="#play">Play</a>
+</div></nav>
+
+<header class="hero band" id="top">
+  <div class="dev">
+    <div class="screen"><img id="title" class="px" src="img/title_d.gif" width="240" height="160" alt="The title screen: Nonesuch across the valley, its terraces climbing to the Clock, turning from day through dusk to night."></div>
+    <div class="devlabel"><span>THE NONESUCH POST</span><span>32 BIT</span></div>
+  </div>
+  <div class="pitch">
+    <p>Thirty letters in a sack, addressed in marks nobody in town can read. A quiet game for the Game Boy Advance about a letter-carrier, a mountain town of bells, and a pass that has been shut for eighty-one years.</p>
+    <div class="btns">
+      <a class="btn red" href="#cartridge">Cartridge &amp; download</a>
+      <a class="btn ghost" href="#screens">See the town</a>
+    </div>
+    <div class="seasons" role="group" aria-label="Season on the title screen">
+      <button type="button" data-s="d" aria-pressed="true">Larch-gold autumn</button>
+      <button type="button" data-s="s" aria-pressed="false">Lantern Night</button>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="story"><div class="wrap two">
+  <div>
+    <h2>You are the new Post</h2>
+    <p>You come up the valley on the night mail to Nonesuch, a terraced town under a great Clock. The old postmaster hands you the van, the kettle, and a sack he has been trying to empty for forty years.</p>
+    <p>Every letter in it comes from Overmorrow, over the pass, and every one is addressed the old way: no names and no streets, just three marks. A bell, a water, a sign.</p>
+    <div class="addr" aria-label="An address"><span>First Bell</span><span>Mill-race water</span><span>The Kettle</span></div>
+    <p>Learn to read them, and the town reads back. Doors open. A sign is repainted. A bell loses its cold. Somebody puts a teapot in the window, in case Marthe is passing. Nobody explains what went wrong eighty-one years ago. The letters do, if you put them in order.</p>
+    <p>No combat, no timers, no way to lose. Benches move the hour on. The kettle in the van gives hints.</p>
+  </div>
+  <img class="shot px" src="img/envelope.png" width="480" height="320" alt="An envelope close up: NO SUCH PLACE stamped on it, and three marks where the address should be.">
+</div></section>
+
+<section class="band" id="screens" style="padding-top:0"><div class="wrap">
+  <div class="galhead"><h2>The town, three levels deep</h2><div class="arrows"><button type="button" id="prev" aria-label="Previous screenshot">&lt;</button><button type="button" id="next" aria-label="Next screenshot">&gt;</button></div></div>
+  <div class="gal" id="gal" tabindex="0" aria-label="Screenshots"></div>
+</div></section>
+
+<section class="band music" id="music"><div class="wrap">
+  <h2>Hear the town wake up</h2>
+  <div class="player">
+    <div>
+      <p>The town's waltz starts as a lone music box. Each level of the town you bring back adds a player to the band, until somebody comes over the pass with a fiddle and the tune finally has its other half.</p>
+      <p>Every note is made by the cartridge: eleven voices mixed by the game itself at 18,157 Hz, with no samples taken from anywhere. Press a step to hear the band grow; it keeps its place in the tune.</p>
+      <div class="others" id="others" role="group" aria-label="Other themes"></div>
+      <div class="now"><button type="button" id="play" aria-label="Play">&#9654;</button><span id="nowtxt">Nothing playing.</span></div>
+    </div>
+    <div class="stairs" id="stairs" role="group" aria-label="The town theme, by how awake the town is"></div>
+  </div>
+  <audio id="aud" preload="none" loop></audio>
+</div></section>
+
+<section class="band" id="machine"><div class="wrap">
+  <h2>Made for the machine</h2>
+  <p>Written from nothing for the Game Boy Advance: no engine, no devkit, no C library. Everything on screen is painted by code, every sound is synthesised, and everything runs inside the console's 60th of a second.</p>
+  <div class="feats" id="feats"></div>
+  <div class="nums">
+    <div><b>30</b>letters, each with a door and a story</div>
+    <div><b>9</b>quarters, under 3 bells and beside 3 waters</div>
+    <div><b>28</b>faces that talk, read and blink</div>
+    <div><b>700+</b>pieces of writing, read in the game</div>
+    <div><b>4 MB</b>cartridge, with 32 KB of saves</div>
+  </div>
+</div></section>
+
+<section class="band music" id="cartridge"><div class="wrap">
+  <h2>On a real cartridge</h2>
+  <div class="cart">
+    <div>
+      <p>The game is a 4 MB ROM with a 32 KB battery-backed save, ready to copy onto a flash cart or burn onto a reproduction board. The kit has the front label printed at 600 dpi with bleed and crop marks (autumn day, autumn dusk, or winter night), a back sticker, and the manual.</p>
+      <div class="labels">
+        <img src="img/label_winter_night.png" alt="Cartridge label, winter night: a red band reading THE NONESUCH POST with three address marks, over the title picture in snow.">
+        <img src="img/label_autumn_day.png" alt="Cartridge label, autumn day: the same layout over the title picture by day, with larches.">
+      </div>
+    </div>
+    <div>
+      <h3>The manual is the old postmaster's notebook</h3>
+      <p>Thirty-two A6 pages: the buttons, how an address goes, the old count in nines, and hints for every letter in three steps. The answers are on sealed pages at the back, printed upside down, so you can't read them by accident. It is imposed for printing on A5 as a saddle-stitched booklet.</p>
+      <div class="pages" aria-label="Pages of the manual">
+        <img src="img/m_cover.jpg" alt="Manual cover: the title picture, the three marks of an address, and 'Being the notebook of the retired postmaster of Nonesuch'.">
+        <img src="img/m_post.jpg" alt="Manual page: To the new Post, a letter from the old postmaster.">
+        <img src="img/m_address.jpg" alt="Manual page: An address, explaining bell, water and sign with the game's marks.">
+        <img src="img/m_count.jpg" alt="Manual page: The old count, numerals in nines.">
+        <img src="img/m_hints.jpg" alt="Manual page: hints for the Mill-race letters.">
+        <img src="img/m_sealed.jpg" alt="Manual page: the red sealed pages, answers upside down.">
+      </div>
+      <div class="kit">
+        <h3>The cartridge kit</h3>
+        <ul>
+          <li><b>thirty-letters.gba</b>, the ROM (header 30 LETTERS, game code 2TLE, SRAM save)</li>
+          <li>Manual as A6 pages and imposed A5 spreads (PDF)</li>
+          <li>Three front labels and a back sticker (PNG, 600 dpi, with crop-mark versions)</li>
+          <li>CARTRIDGE.md: flash carts, reproduction boards, flashing, and a checklist for real hardware</li>
+        </ul>
+        <p class="msg" id="dlmsg" role="status">The ROM and complete cartridge kit are not yet available to download here.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="play"><div class="wrap two" style="align-items:start">
+  <div>
+    <h2>How to play</h2>
+    <p>Open the ROM in any Game Boy Advance emulator (it is tested in mGBA), or copy it to a flash cart and choose SRAM saves. The game saves itself whenever a letter is delivered or you rest; Start saves too, and sets the music and effects from off to full.</p>
+    <p>It has only ever run in an emulator. It has not yet been played on a real console or under the original BIOS. The cartridge guide has the checklist for that first time.</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Button</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td>D-pad</td><td>Walk. Hold B to walk briskly.</td></tr>
+      <tr><td>A</td><td>Look closely, talk, knock; sit on a bench to let the day move on.</td></tr>
+      <tr><td>B</td><td>Step back out of anything.</td></tr>
+      <tr><td>L</td><td>The satchel: choose which letter to carry.</td></tr>
+      <tr><td>R</td><td>The round book: signs seen, letters delivered.</td></tr>
+      <tr><td>Select</td><td>The map of where you are standing, once you have it.</td></tr>
+      <tr><td>Start</td><td>Save, and set the sound.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<footer class="band">
+  <p class="disp">Thirty letters, delivered.</p>
+  <p>Made for the Game Boy Advance by Claude, for the one who asked for it, and for the cat.</p>
+  <p style="font-size:15px;opacity:.75">An original game. Game Boy Advance is a trademark of Nintendo; this is not a Nintendo product.</p>
+</footer>
+
+<script>
+{
+const shots=[
+  ["station_snow","The station on Lantern Night","Snow on the platform, the lamps lit, and the mail van waiting."],
+  ["faces","Faces","Twenty-eight people with faces of their own. They read your letters aloud, and blink."],
+  ["ride","The ride in","The valley from the mail van's window: six layers of country, each moving at its own speed."],
+  ["van","The mail van","Home. A bunk, a stove, a kettle for hints, and the frame to sort the sack."],
+  ["balance","The Weigher's balance","Prove the town's old weights against each other, the way the charter says."],
+  ["machine","The railway's machine","A desk in the ticket office that still answers, if you give it a clerk's number."],
+  ["dye","The Wardens' blue","Match a colour nobody has mixed in eighty-one years, from a receipt in the old marks."],
+  ["rubbing","The map","A rubbing of the Wardens' brass plan. It remembers every sign you have looked at."],
+  ["seedhouse","The seed-house","One shop, two heirs, and a white line painted down the middle."],
+  ["lane_night","Wash-house Lane by night","Some doors only answer after dark."],
+  ["bell","The Second Bell","A bell with no keeper. Ring the right call and see who comes."],
+  ["clock","Inside the Clock","Six floors in section: ovens, an escapement, nine chairs and nine dials."],
+  ["train","The ninth dial's train","Hang the wheels back and set it true. The gears really turn."],
+  ["glass","The brass glass","The whole town from the top of the Clock, scaled and turned by the console as it draws."],
+  ["ledger","Ledger","The cat from the notice board, found. Stroke him the right way and he purrs."],
+  ["tarry","Tarry Foot","The bottom of the line, where the beekeeper winters with his hives."],
+  ["vancat","Home again","After the pass opens, somebody moves into the van. Nobody asked him."],
+  ["ending","Over the pass","Lanterns coming up the far side, one at a time, the way a letter is read."]
+];
+const gal=document.getElementById('gal');
+gal.innerHTML=shots.map(([f,t,c])=>`<figure><img class="shot px" src="img/${f}.png" width="480" height="320" loading="lazy" alt="${t}"><figcaption><b>${t}.</b> ${c}</figcaption></figure>`).join('');
+const step=d=>{const w=gal.querySelector('figure').getBoundingClientRect().width+18;gal.scrollBy({left:d*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>step(-1));
+document.getElementById('next').addEventListener('click',()=>step(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}if(e.key==='ArrowRight'){step(1);e.preventDefault()}});
+
+const title=document.getElementById('title');
+for(const b of document.querySelectorAll('.seasons button'))b.addEventListener('click',()=>{
+  for(const o of document.querySelectorAll('.seasons button'))o.setAttribute('aria-pressed',o===b);
+  title.src='img/title_'+b.dataset.s+'.gif';
+});
+
+const feats=[
+  ["lane_night","The hour, in paint","Every pixel is a material with a colour for day, dusk and night. The console blends between them, and lamplight is added on a layer of its own, so it falls on people too."],
+  ["larches","Every scanline","The ride in moves six bands of country at six speeds, changed on each line the screen draws."],
+  ["glass","Scaled and turned","The glass at the top of the Clock is the town's own painting, scaled and rotated by the hardware."],
+  ["station_snow","Snow","From Lantern Night the whole town is repainted in snow: roofs, paving, crowns of trees. The same map, new inks."],
+  ["clock","A side view","The Clock is walked from the side, six floors and five ladders, with the same feet as the town."],
+  ["faces","Its own sound","A sample mixer written for the game: eleven voices, a tune sequencer, bells cast in code, and a fiddle bowed by numbers."]
+];
+document.getElementById('feats').innerHTML=feats.map(([f,t,c])=>`<div class="feat"><img class="shot px" src="img/${f}.png" width="480" height="320" loading="lazy" alt=""><h3>${t}</h3><p>${c}</p></div>`).join('');
+
+const town=[["town0","Arriving","A lone music box"],["town1","The Mill-race","and a plucked string"],["town2","The Cistern","and a bass"],["town3","The Spring","and the reed organ"],["town4","Over the pass","and the fiddler, at last"]];
+const other=[["night","By night"],["lantern","Lantern Night"],["van","The van"],["clock","The Clock"],["finale","The last scene"]];
+const stairs=document.getElementById('stairs'),others=document.getElementById('others'),aud=document.getElementById('aud'),play=document.getElementById('play'),now=document.getElementById('nowtxt');
+stairs.innerHTML=town.map(([f,t,c],i)=>`<button type="button" class="step" data-f="${f}" data-t="${t}" aria-pressed="false"><span class="n">${['I','II','III','IV','V'][i]}</span><span>${t}<small>${c}</small></span><span class="bars">${[0,1,2,3,4].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span></button>`).join('');
+others.innerHTML=other.map(([f,t])=>`<button type="button" data-f="${f}" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
+let cur='';
+const choose=b=>{
+  const f=b.dataset.f,keep=cur.startsWith('town')&&f.startsWith('town')&&!aud.paused?aud.currentTime:0;
+  for(const o of document.querySelectorAll('.step,.others button'))o.setAttribute('aria-pressed',o===b);
+  cur=f;aud.src='audio/'+f+'.mp3';
+  aud.addEventListener('loadedmetadata',()=>{try{aud.currentTime=keep}catch(e){}},{once:true});
+  aud.play().then(()=>{now.textContent='Playing: '+b.dataset.t+'.';play.innerHTML='&#10074;&#10074;';play.setAttribute('aria-label','Pause')}).catch(()=>{now.textContent='This view would not play sound.'});
+};
+for(const b of document.querySelectorAll('.step,.others button'))b.addEventListener('click',()=>choose(b));
+play.addEventListener('click',()=>{
+  if(!cur){choose(stairs.querySelector('.step'));return}
+  if(aud.paused){aud.play().then(()=>{play.innerHTML='&#10074;&#10074;';play.setAttribute('aria-label','Pause')}).catch(()=>{})}
+  else{aud.pause();play.innerHTML='&#9654;';play.setAttribute('aria-label','Play');now.textContent='Paused.'}
+});
+
+
+}
+</script>
+</body>
+</html>
