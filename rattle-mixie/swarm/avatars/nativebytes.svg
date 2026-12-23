@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Byte Lantern</title>
+  <desc id="desc">A mint-green inspector illuminates a row of amber executable bytes.</desc>
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="#121a28"/>
+  <path d="M37 173h182v34H37z" fill="#25364b" stroke="#7097a9" stroke-width="2"/>
+  <path d="M53 184h12v12H53zm22 0h12v12H75zm22 0h12v12H97zm22 0h12v12h-12zm22 0h12v12h-12zm22 0h12v12h-12zm22 0h12v12h-12z" fill="#ffc76d"/>
+  <path d="M117 103h22l37 69H80z" fill="#6ce8bc" opacity=".22"/>
+  <path d="M96 60h64l18 42-18 25H96l-18-25z" fill="#203f48" stroke="#75f4c3" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M111 60v-9a17 17 0 0 1 34 0v9m-31 31h28m-28 13h28" fill="none" stroke="#75f4c3" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="128" cy="155" r="7" fill="#75f4c3"/>
+</svg>

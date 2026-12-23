@@ -247,3 +247,13 @@ footer .brand{margin-right:auto}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 #hint{margin:-6px 0 16px;font-size:14px}
+
+.swarm-layout{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:center}
+.swarm-layout h2~p{max-width:48ch;margin-top:18px}
+.swarm-layout .actions{flex-wrap:wrap}
+.swarm-files{font-size:15px;font-weight:700;margin-top:24px}
+.swarm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(7px,1.1vw,16px);background:var(--soft);border:var(--line);border-radius:24px;box-shadow:var(--shadow);padding:4%;transform:rotate(2deg)}
+.swarm-grid img{display:block;width:100%;height:auto;border-radius:20%}
+@media(max-width:910px){.swarm-layout{grid-template-columns:1fr;gap:40px}.swarm-grid{width:min(96%,510px);margin:auto}}
+@media(max-width:480px){.swarm-layout .button{width:100%}}
+.swarm-files a{display:inline-block}

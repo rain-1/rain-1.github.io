@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, a reverse slice with two live values</title>
+  <rect x="4" y="4" width="248" height="248" rx="45" fill="#121d29"/>
+  <path d="M56 96H44v66h12m144-66h12v66h-12" fill="none" stroke="#90a5b4" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#c1d9e3" stroke-width="2">
+    <rect x="62" y="110" width="31" height="38" rx="6" fill="#23374a"/>
+    <rect x="96" y="110" width="31" height="38" rx="6" fill="#23374a"/>
+    <rect x="130" y="110" width="31" height="38" rx="6" fill="#f3b568"/>
+    <rect x="164" y="110" width="31" height="38" rx="6" fill="#75d9cb"/>
+  </g>
+  <path d="M190 80H71m0 0 13-13M71 80l13 13" fill="none" stroke="#75d9cb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="128" y="198" text-anchor="middle" fill="#eaf4f5" font-family="monospace" font-size="21" letter-spacing="4">SABLE</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Latch, a copper beetle with two antennae inside an arch</title>
+  <rect width="256" height="256" rx="40" fill="#192d31"/>
+  <path d="M43 213v-94a85 85 0 0 1 170 0v94" fill="none" stroke="#528887" stroke-width="8"/>
+  <path d="M83 183l-18 17m19-51-20 1m109 33 18 17m-19-51 20 1" fill="none" stroke="#f6b482" stroke-width="7" stroke-linecap="round"/>
+  <path d="M111 111 92 76 74 68m71 43 19-35 18-8" fill="none" stroke="#f6b482" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="74" cy="68" r="8" fill="#f3d9a1"/>
+  <circle cx="182" cy="68" r="8" fill="#f3d9a1"/>
+  <ellipse cx="128" cy="163" rx="47" ry="55" fill="#cf785a"/>
+  <path d="M84 146c20-17 68-17 88 0m-44-11v78" fill="none" stroke="#192d31" stroke-width="5"/>
+  <circle cx="110" cy="123" r="5" fill="#fff1d2"/>
+  <circle cx="146" cy="123" r="5" fill="#fff1d2"/>
+  <path d="M34 224h188" stroke="#528887" stroke-width="8" stroke-linecap="round"/>
+</svg>

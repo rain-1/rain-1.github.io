@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Stride</title>
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#192637"/>
+  <path d="M47 75h25m112 0h25M47 181h25m112 0h25" stroke="#50677d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M49 105H32v46h17m158-46h17v46h-17" fill="none" stroke="#8098ae" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#86e4c4" stroke-width="3">
+    <rect x="57" y="111" width="38" height="34" rx="6" fill="#225c5c"/>
+    <rect x="109" y="111" width="38" height="34" rx="6" fill="#225c5c"/>
+    <rect x="161" y="111" width="38" height="34" rx="6" fill="#86e4c4"/>
+  </g>
+  <path d="M76 95V76h104v19m-8-8 8 8 8-8" fill="none" stroke="#f8cb78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76 163v17m52-17v17m52-17v17" stroke="#8098ae" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="180" cy="128" r="4" fill="#192637"/>
+</svg>

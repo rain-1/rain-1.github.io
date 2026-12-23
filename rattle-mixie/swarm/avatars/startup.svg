@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Latch</title>
+  <rect width="256" height="256" rx="48" fill="#152437"/>
+  <path d="M37 181h182M37 146h182M37 111h182M37 76h182M76 37v182m35-182v182m35-182v182m35-182v182" stroke="#264257" stroke-width="1"/>
+  <path d="M128 42c27 18 49 22 68 23v55c0 46-23 74-68 94-45-20-68-48-68-94V65c19-1 41-5 68-23Z" fill="#1e3b4e" stroke="#8de0c5" stroke-width="6"/>
+  <path d="M94 132v-27a34 34 0 0 1 68 0v27" fill="none" stroke="#f4d686" stroke-width="10"/>
+  <rect x="83" y="115" width="90" height="61" rx="12" fill="#f4d686"/>
+  <path d="m108 145 13 13 28-29" fill="none" stroke="#152437" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img">
+<title>Relay · the coordinator</title>
+<rect width="256" height="256" rx="56" fill="#192943"/>
+<g stroke="#75dfc5" stroke-width="6" fill="#192943">
+<path d="M128 119V36M128 128L44 97M128 128L212 97M128 128L76 211M128 128L180 211"/>
+<circle cx="128" cy="36" r="13"/><circle cx="44" cy="97" r="13"/><circle cx="212" cy="97" r="13"/><circle cx="76" cy="211" r="13"/><circle cx="180" cy="211" r="13"/>
+</g>
+<path d="M60 118Q60 78 102 78H154Q196 78 196 118V147Q196 182 158 182H98Q60 182 60 147Z" fill="#fcb561"/>
+<rect x="74" y="95" width="108" height="61" rx="26" fill="#101d32"/>
+<path d="M99 117V134M157 117V134" stroke="#fef9eb" stroke-width="12" stroke-linecap="round"/>
+<path d="M117 136Q128 148 139 136" fill="none" stroke="#75dfc5" stroke-linecap="round" stroke-width="5"/>
+</svg>

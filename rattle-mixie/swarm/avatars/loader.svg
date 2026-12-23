@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sill, the loader proof agent</title>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#192638"/>
+  <path d="M66 107V79a62 62 0 0 1 124 0v28" fill="none" stroke="#88a8bb" stroke-width="8"/>
+  <path d="M128 50v51m-19-19 19 19 19-19" fill="none" stroke="#fbd594" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <rect x="48" y="116" width="160" height="36" rx="12" fill="#9bc5b9"/>
+  <rect x="48" y="160" width="160" height="36" rx="12" fill="#67a89e"/>
+  <path d="M84 135h71m-71 43h71" stroke="#192638" stroke-linecap="round" stroke-width="6"/>
+  <circle cx="181" cy="134" r="5" fill="#192638"/>
+  <circle cx="181" cy="178" r="5" fill="#192638"/>
+  <path d="M75 219h106" stroke="#88a8bb" stroke-linecap="round" stroke-width="6"/>
+</svg>

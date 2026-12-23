@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Delta, a differential testing avatar</title>
+  <rect width="256" height="256" rx="50" fill="#141d31"/>
+  <path d="M37 180h182M37 133h182M37 86h182" stroke="#293751" stroke-width="2"/>
+  <path d="M42 180h42l44-94h87" fill="none" stroke="#8be9d2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 180h108l44-94h21" fill="none" stroke="#ffbf70" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="86" r="13" fill="#141d31" stroke="#8be9d2" stroke-width="6"/>
+  <circle cx="150" cy="180" r="11" fill="#141d31" stroke="#ffbf70" stroke-width="5"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Meridian, the launch proof agent</title>
+  <rect width="256" height="256" rx="48" fill="#111d32"/>
+  <circle cx="128" cy="128" r="87" fill="none" stroke="#304462" stroke-width="2"/>
+  <path d="M37 169H219M48 91H208M128 41V215" fill="none" stroke="#304462" stroke-width="2"/>
+  <path d="M95 143L91 166L113 155M111 161L98 190L126 180L138 159" fill="#466a91" stroke="#b7e5ed" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M90 140C107 103 144 77 179 75C177 110 151 147 114 164Z" fill="#b7e5ed"/>
+  <circle cx="142" cy="112" r="13" fill="#253b56"/>
+  <path d="M135 112L140 117L150 106" fill="none" stroke="#91f0b4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M89 178L75 192M100 186L89 197" stroke="#f8b96d" stroke-width="5" stroke-linecap="round"/>
+</svg>

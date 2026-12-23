@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Tess, the Delannoy grid avatar</title>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#132537"/>
+  <path d="M56 56h144M56 104h144M56 152h144M56 200h144M56 56v144M104 56v144M152 56v144M200 56v144" fill="none" stroke="#395267" stroke-width="3"/>
+  <path d="M56 200h48l48-48v-48l48-48" fill="none" stroke="#75e0bd" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#fdd589" stroke="#132537" stroke-width="4">
+    <circle cx="56" cy="200" r="10"/><circle cx="104" cy="200" r="10"/>
+    <circle cx="152" cy="152" r="10"/><circle cx="152" cy="104" r="10"/>
+    <circle cx="200" cy="56" r="10"/>
+  </g>
+</svg>

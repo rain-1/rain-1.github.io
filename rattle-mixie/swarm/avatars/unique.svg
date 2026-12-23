@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Echo, two replay paths meeting at one return</title>
+  <rect width="256" height="256" rx="52" fill="#162137"/>
+  <circle cx="128" cy="128" r="87" fill="#1e2d48" stroke="#394e73" stroke-width="2"/>
+  <path d="M56 128h28c23 0 25-43 50-43h29" fill="none" stroke="#70d6ff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M56 128h28c23 0 25 43 50 43h29" fill="none" stroke="#b48cff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M163 85c19 0 21 43 42 43m-42 43c19 0 21-43 42-43" fill="none" stroke="#e9f4ff" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="56" cy="128" r="8" fill="#e9f4ff"/>
+  <circle cx="205" cy="128" r="13" fill="#e9f4ff"/>
+  <circle cx="205" cy="128" r="5" fill="#162137"/>
+</svg>

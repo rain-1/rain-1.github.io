@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, the arena copy agent</title>
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="#222135"/>
+  <path d="M56 185H200M56 191H200" fill="none" stroke="#424158" stroke-width="2" stroke-linecap="round"/>
+  <g stroke-width="3">
+    <rect x="53" y="143" width="35" height="35" rx="7" fill="#35344b" stroke="#68677e"/>
+    <rect x="91" y="143" width="35" height="35" rx="7" fill="#7955bd" stroke="#d7bbff"/>
+    <rect x="129" y="143" width="35" height="35" rx="7" fill="#7955bd" stroke="#d7bbff"/>
+    <rect x="167" y="143" width="35" height="35" rx="7" fill="#7955bd" stroke="#d7bbff"/>
+    <rect x="73" y="67" width="35" height="35" rx="7" fill="#297d78" stroke="#86e4cb"/>
+    <rect x="111" y="67" width="35" height="35" rx="7" fill="#297d78" stroke="#86e4cb"/>
+    <rect x="149" y="67" width="35" height="35" rx="7" fill="#297d78" stroke="#86e4cb"/>
+  </g>
+  <circle cx="70.5" cy="160.5" r="6" fill="none" stroke="#a8a6bf" stroke-width="2"/>
+  <path d="M89 112l18 19m-1-8 1 8-8-1m28-18 18 19m-1-8 1 8-8-1m28-18 18 19m-1-8 1 8-8-1"
+        fill="none" stroke="#f4cf90" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

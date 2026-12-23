@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, a black cat inspecting a recipe bank</title>
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="#192530"/>
+  <circle cx="128" cy="122" r="87" fill="#303f4b"/>
+  <path d="M66 110 62 56q2-9 10-4l47 25q9-2 18 0l47-25q8-5 10 4l-4 54q14 15 14 35c0 34-32 58-76 58s-76-24-76-58q0-20 14-35z" fill="#12191e" stroke="#92b9bb" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m75 66 8 33 23-16zm106 0-8 33-23-16z" fill="#c47d81"/>
+  <path d="M78 132q12-15 32 0m36 0q20-15 32 0" fill="none" stroke="#e9c987" stroke-width="5" stroke-linecap="round"/>
+  <path d="m120 147 8 6 8-6z" fill="#c47d81"/>
+  <path d="M128 153v6m0 0q-7 9-16 1m16-1q7 9 16 1" fill="none" stroke="#92b9bb" stroke-width="3" stroke-linecap="round"/>
+  <rect x="74" y="177" width="108" height="42" rx="8" fill="#e9c987" stroke="#192530" stroke-width="4"/>
+  <path d="M91 191h32m-32 13h26m19-8 8 8 19-17" fill="none" stroke="#192530" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, a rolling-window emitter</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#162137"/>
+  <rect x="19" y="19" width="218" height="218" rx="43" fill="none" stroke="#43516b" stroke-width="2"/>
+  <path d="M56 87h133m0 0-19-19m19 19-19 19" fill="none" stroke="#f8c46b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="52" y="120" width="45" height="48" rx="8" fill="#89e0cf"/>
+  <rect x="105" y="120" width="45" height="48" rx="8" fill="#69adba"/>
+  <rect x="158" y="120" width="45" height="48" rx="8" fill="#4a698e"/>
+  <path d="M189 196H66m0 0 19-19m-19 19 19 19" fill="none" stroke="#89e0cf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

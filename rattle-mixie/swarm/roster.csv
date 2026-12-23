@@ -1,0 +1,41 @@
+batch,handle,name,task,direct_contacts,portrait
+1,/root/source,Sable,Borrowed-slice scan & export,/root,avatars/source.svg
+1,/root/proof,Sable,Nonadjacent optimality proof,/root,avatars/proof.svg
+1,/root/backend,Rowan,Paths to native x86-64,/root,avatars/backend.svg
+1,/root/arrays,Sable,Four array workloads,/root,avatars/arrays.svg
+1,/root/counts,Tess,Three counting recurrences,/root,avatars/counts.svg
+1,/root/grid,Tess,Delannoy grid paths,/root,avatars/grid.svg
+1,/root/oracle,Sable,Subset reference tests,/root,avatars/oracle.svg
+1,/root/matrix,Lattice,Recursion work estimates,/root,avatars/matrix.svg
+2,/root/execution,Rowan,Paths kernel execution,/root | /root/overflow | /root/safety,avatars/execution.svg
+2,/root/slice,Sedge,Reverse-loop correctness,/root,avatars/slice.svg
+2,/root/overflow,Flint,Decode Digits overflow checks,/root | /root/execution,avatars/overflow.svg
+2,/root/safety,Sable,Six-call wrapper safety,/root | /root/execution | /root/launch,avatars/safety.svg
+2,/root/layout,Stride,Slice layout & loads,/root,avatars/layout.svg
+2,/root/launch,Meridian,Paths launch proofs,/root | /root/safety,avatars/launch.svg
+2,/root/tests,Sable,Arithmetic boundary tests,/root,avatars/tests.svg
+2,/root/audit,Sable,Overflow guard proofs,/root,avatars/audit.svg
+3,/root/rusttrace,Sable,Rust MIR trace,/root,avatars/rusttrace.svg
+3,/root/rowemit,Sable,Rolling-row code generation,/root,avatars/rowemit.svg
+3,/root/windowemit,Sable,Reverse-window emitters,/root,avatars/windowemit.svg
+3,/root/scalarproof,Sable,Scalar validator proof,/root,avatars/scalarproof.svg
+3,/root/nativebytes,Byte Lantern,ELF byte verification,/root,avatars/nativebytes.svg
+3,/root/projections,Ada,Stateful projection tests,/root,avatars/projections.svg
+3,/root/bankaudit,Sable,Optimizer image audit,/root,avatars/bankaudit.svg
+3,/root/readback,Sable,Residual stream decoding,/root,avatars/readback.svg
+4,/root/fullchain,Relay,Four-call projection replay,/root,avatars/fullchain.svg
+4,/root/relocate,Waypoint,Relocated arena model,/root | /root/unique,avatars/relocate.svg
+4,/root/unique,Echo,Unique replay results,/root | /root/relocate,avatars/unique.svg
+4,/root/loader,Sill,Linux static placement,/root,avatars/loader.svg
+4,/root/mutation,Sable,Projection mutation tests,/root,avatars/mutation.svg
+4,/root/followcalls,Tern,Call continuation safety,/root,avatars/followcalls.svg
+4,/root/prefixcopy,Sable,Initial word copy,/root,avatars/prefixcopy.svg
+4,/root/dynamiccases,Delta,Unsigned boundary cases,/root,avatars/dynamiccases.svg
+5,/root/zeropayload,Nought,Zeroed arena bytes,/root,avatars/zeropayload.svg
+5,/root/imagepayload,Prism,Self-image encoding,/root,avatars/imagepayload.svg
+5,/root/copytrace,Sable,Relocated stores,/root,avatars/copytrace.svg
+5,/root/startup,Latch,Launch safety,/root,avatars/startup.svg
+5,/root/readcompare,Sable,Word comparisons,/root,avatars/readcompare.svg
+5,/root/entryprefix,Latch,Entry pointer lookups,/root,avatars/entryprefix.svg
+5,/root/imageloads,Lumen,Self-image loads,/root,avatars/imageloads.svg
+5,/root/loadernegative,Byte Lantern,Loader mutation tests,/root,avatars/loadernegative.svg

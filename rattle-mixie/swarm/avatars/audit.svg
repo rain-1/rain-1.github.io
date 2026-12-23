@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="name">
+  <title id="name">Sable, a watchful arithmetic auditor</title>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="#171c2b"/>
+  <circle cx="128" cy="127" r="95" fill="#252c43"/>
+  <path d="M56 126 61 54 106 86Q128 76 150 86L195 54 200 126Q209 174 169 195H87Q47 174 56 126Z" fill="#ef9867" stroke="#171c2b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M68 72 92 94 65 111Zm120 0 3 39-27-17Z" fill="#a95557"/>
+  <path d="M61 153Q80 136 101 148L128 167 155 148Q176 136 195 153 187 195 128 199 69 195 61 153Z" fill="#ffe2b4"/>
+  <path d="M115 168Q128 162 141 168L128 180Z" fill="#171c2b"/>
+  <path d="M82 131q10-9 20 0m52 0q10-9 20 0" fill="none" stroke="#171c2b" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="181" cy="187" r="28" fill="#57d4ae" stroke="#171c2b" stroke-width="6"/>
+  <path d="m168 187 9 9 16-18" fill="none" stroke="#171c2b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

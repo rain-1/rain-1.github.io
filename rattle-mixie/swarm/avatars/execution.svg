@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Rowan, a teal grid sprite</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#102535"/>
+  <path d="M37 178h182M37 202h182M58 159v61m35-61v61m35-61v61m35-61v61m35-61v61" fill="none" stroke="#27505b" stroke-width="2"/>
+  <path d="M58 202h70v-24h70" fill="none" stroke="#73ebc4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="198" cy="178" r="6" fill="#ffd47f"/>
+  <path d="M72 80l11-25 22 17h46l22-17 11 25v45a32 32 0 0 1-32 32h-48a32 32 0 0 1-32-32z" fill="#73ebc4"/>
+  <rect x="87" y="91" width="82" height="46" rx="19" fill="#102535"/>
+  <circle cx="109" cy="112" r="6" fill="#ffd47f"/>
+  <circle cx="147" cy="112" r="6" fill="#ffd47f"/>
+  <path d="M122 123q6 5 12 0" fill="none" stroke="#73ebc4" stroke-width="3" stroke-linecap="round"/>
+</svg>

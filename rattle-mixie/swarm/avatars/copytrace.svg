@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, a sea otter with a trail of copied blocks</title>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="#133c48"/>
+  <path d="M5 195q35-19 69 0t69 0 69 0 39 5v4q0 48-47 48H52Q6 252 5 205z" fill="#1c5961"/>
+  <path d="M18 219q22-10 45 0m125 0q25-9 49 1" fill="none" stroke="#57b9ab" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="78" cy="73" r="20" fill="#76545d"/>
+  <circle cx="178" cy="73" r="20" fill="#76545d"/>
+  <ellipse cx="128" cy="149" rx="66" ry="78" fill="#a47166"/>
+  <ellipse cx="128" cy="104" rx="64" ry="50" fill="#b88572"/>
+  <path d="M91 111q16-10 37 2 21-12 37-2c13 11 4 33-14 40-15 6-31 6-46 0-18-7-27-29-14-40z" fill="#f3d9ac"/>
+  <circle cx="101" cy="98" r="6" fill="#292637"/>
+  <circle cx="155" cy="98" r="6" fill="#292637"/>
+  <path d="M116 117q12-6 24 0l-4 9q-8 9-16 0z" fill="#292637"/>
+  <path d="M119 137q9 7 18 0" fill="none" stroke="#292637" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 179h100" fill="none" stroke="#abdfce" stroke-width="3" stroke-dasharray="4 5"/>
+  <g fill="#abdfce" stroke="#194852" stroke-width="3">
+    <rect x="78" y="166" width="27" height="27" rx="5"/>
+    <rect x="115" y="166" width="27" height="27" rx="5"/>
+    <rect x="152" y="166" width="27" height="27" rx="5"/>
+  </g>
+  <path d="M84 178l5 5 9-10m23 5 5 5 9-10m23 5 5 5 9-10" fill="none" stroke="#194852" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="72" cy="187" rx="13" ry="19" transform="rotate(-25 72 187)" fill="#b88572"/>
+  <ellipse cx="184" cy="187" rx="13" ry="19" transform="rotate(25 184 187)" fill="#b88572"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title id="title">Prism</title>
+  <desc id="description">A teal and violet geometric fox examining a row of eight bytes.</desc>
+  <defs>
+    <linearGradient id="fur" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#6df4cd"/>
+      <stop offset="1" stop-color="#7777ef"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="48" fill="#12152e"/>
+  <circle cx="128" cy="115" r="79" fill="#222648" stroke="#42496f" stroke-width="2"/>
+  <path d="M56 96 65 43 109 76h38l44-33 9 53-19 46-53 40-53-40z" fill="url(#fur)"/>
+  <path d="m70 58 26 21-22 8zm116 0-26 21 22 8z" fill="#424378"/>
+  <path d="m68 110 43 15 17 42 17-42 43-15-12 30-48 38-48-38z" fill="#def8f5"/>
+  <path d="m84 108 25 8-7 10zm88 0-25 8 7 10zm-54 43h20l-10 10z" fill="#252846"/>
+  <g fill="#6df4cd">
+    <rect x="38" y="200" width="15" height="15" rx="3"/>
+    <rect x="61" y="200" width="15" height="15" rx="3"/>
+    <rect x="84" y="200" width="15" height="15" rx="3"/>
+    <rect x="107" y="200" width="15" height="15" rx="3"/>
+  </g>
+  <g fill="#9696ff">
+    <rect x="130" y="200" width="15" height="15" rx="3"/>
+    <rect x="153" y="200" width="15" height="15" rx="3"/>
+    <rect x="176" y="200" width="15" height="15" rx="3"/>
+    <rect x="199" y="200" width="15" height="15" rx="3"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Sable, MIR trace specialist</title>
+  <desc id="desc">An orange and teal branching control-flow path on a dark blue tile.</desc>
+  <rect x="4" y="4" width="248" height="248" rx="49" fill="#192732"/>
+  <rect x="15" y="15" width="226" height="226" rx="39" fill="none" stroke="#304958" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M75 48v41l53 39v50l-53 30" stroke="#ff9e65"/>
+    <path d="M128 128l53-39v-9m-53 98 53 30" stroke="#70d9cb"/>
+  </g>
+  <g fill="#ff9e65">
+    <circle cx="75" cy="48" r="13"/>
+    <circle cx="75" cy="208" r="13"/>
+  </g>
+  <g fill="#70d9cb">
+    <circle cx="181" cy="80" r="13"/>
+    <circle cx="181" cy="208" r="13"/>
+  </g>
+  <g fill="#192732" stroke="#fff1d2" stroke-width="5">
+    <path d="m128 113 15 15-15 15-15-15z"/>
+    <path d="m128 163 15 15-15 15-15-15z"/>
+  </g>
+</svg>

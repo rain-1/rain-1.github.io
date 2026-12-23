@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="name">
+  <title id="name">Tess, the suffix counter</title>
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="#192638"/>
+  <circle cx="128" cy="118" r="77" fill="#26394d"/>
+  <path d="M56 178h144M72 178v22m112-22v22" stroke="#7195a4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M69 163q20-48 40 0m3 0q41-82 82 0" fill="none" stroke="#8be1ca" stroke-width="6" stroke-linecap="round"/>
+  <rect x="85" y="71" width="86" height="59" rx="19" fill="#f3cb81"/>
+  <circle cx="109" cy="97" r="6" fill="#192638"/>
+  <circle cx="147" cy="97" r="6" fill="#192638"/>
+  <path d="M117 111q11 10 22 0" fill="none" stroke="#192638" stroke-width="4" stroke-linecap="round"/>
+  <path d="M128 71V56" stroke="#f3cb81" stroke-width="5"/>
+  <circle cx="128" cy="51" r="7" fill="#8be1ca"/>
+  <rect x="57" y="170" width="29" height="13" rx="4" fill="#cadbe0"/>
+  <rect x="96" y="170" width="29" height="13" rx="4" fill="#cadbe0"/>
+  <rect x="174" y="170" width="29" height="13" rx="4" fill="#cadbe0"/>
+</svg>

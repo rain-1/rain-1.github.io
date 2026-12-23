@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="name description">
+  <title id="name">Nought</title>
+  <desc id="description">A copper seal marked with a zero, with three rows of checked memory cells beneath.</desc>
+  <rect x="4" y="4" width="248" height="248" rx="45" fill="#192426"/>
+  <rect x="14" y="14" width="228" height="228" rx="36" fill="none" stroke="#45605d" stroke-width="2"/>
+  <g fill="#243735" stroke="#5b7c73" stroke-width="2">
+    <rect x="49" y="156" width="158" height="17" rx="5"/>
+    <rect x="49" y="180" width="158" height="17" rx="5"/>
+    <rect x="49" y="204" width="158" height="17" rx="5"/>
+  </g>
+  <path d="M66 164.5h60m-60 24h60m-60 24h60" fill="none" stroke="#8eb2a1" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7"/>
+  <path d="m177 164 5 4 9-9m-14 29 5 4 9-9m-14 29 5 4 9-9" fill="none" stroke="#bce3ac" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="85" r="52" fill="#bc784b" stroke="#f8c784" stroke-width="3"/>
+  <circle cx="128" cy="85" r="44" fill="#e1a266" stroke="#784b36" stroke-width="2" stroke-dasharray="2 4"/>
+  <ellipse cx="128" cy="85" rx="16" ry="25" fill="none" stroke="#293233" stroke-width="8"/>
+  <path d="m118 99 20-28" stroke="#293233" stroke-width="5" stroke-linecap="round"/>
+</svg>

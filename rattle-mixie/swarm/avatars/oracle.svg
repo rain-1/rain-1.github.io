@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, the subset oracle</title>
+  <rect width="256" height="256" rx="56" fill="#19263c"/>
+  <path d="M37 121q37-46 91-46t91 46q-38 46-91 46t-91-46Z" fill="#f3e7d0"/>
+  <circle cx="128" cy="121" r="44" fill="#377b78"/>
+  <circle cx="128" cy="121" r="22" fill="#19263c"/>
+  <circle cx="140" cy="108" r="8" fill="#fff5c3"/>
+  <path d="M64 199h128" stroke="#648395" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#19263c" stroke-width="3">
+    <circle cx="64" cy="199" r="9" fill="#ffc671"/>
+    <circle cx="96" cy="199" r="7" fill="#648395"/>
+    <circle cx="128" cy="199" r="9" fill="#ffc671"/>
+    <circle cx="160" cy="199" r="7" fill="#648395"/>
+    <circle cx="192" cy="199" r="9" fill="#ffc671"/>
+  </g>
+  <path d="M128 42v19m-9-9h18" stroke="#ffc671" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title id="title">Sable</title>
+  <desc id="description">Two green input nodes converge into a verified path, with a coral refusal branch.</desc>
+  <rect width="256" height="256" rx="48" fill="#16292b"/>
+  <rect x="17" y="17" width="222" height="222" rx="36" fill="none" stroke="#3b5354" stroke-width="2"/>
+  <path d="M66 70v29q0 17 17 17h45m62-46v29q0 17-17 17h-45v51" fill="none" stroke="#a9e3bd" stroke-width="8" stroke-linecap="round"/>
+  <path d="M128 142h49q13 0 13 13v15" fill="none" stroke="#f59a81" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="66" cy="68" r="13" fill="#a9e3bd"/>
+  <circle cx="190" cy="68" r="13" fill="#a9e3bd"/>
+  <circle cx="128" cy="116" r="11" fill="#ecf8ee"/>
+  <circle cx="128" cy="185" r="21" fill="#a9e3bd"/>
+  <path d="m118 185 7 7 13-15" fill="none" stroke="#16292b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="180" y="170" width="20" height="20" rx="5" fill="#f59a81"/>
+</svg>

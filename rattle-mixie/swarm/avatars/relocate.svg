@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Waypoint</title>
+  <desc id="desc">Two memory grids linked by an arrow, with corresponding cells highlighted.</desc>
+  <rect width="256" height="256" rx="38" fill="#141b32"/>
+  <rect x="17" y="17" width="222" height="222" rx="27" fill="none" stroke="#394365" stroke-width="2"/>
+  <g stroke="#667598" stroke-width="3" fill="#222c4a">
+    <rect x="40" y="69" width="67" height="94" rx="9"/>
+    <rect x="149" y="93" width="67" height="94" rx="9"/>
+    <path d="M40 95h67m-67 22h67m-67 22h67m-33-70v94m75-44h67m-67 22h67m-67 22h67m-33-70v94" fill="none"/>
+  </g>
+  <g fill="#72e1c4">
+    <rect x="79" y="100" width="22" height="12" rx="3"/>
+    <rect x="155" y="146" width="23" height="12" rx="3"/>
+  </g>
+  <path d="M113 106c19 2 10 43 29 46m-9-9 9 9-11 5" fill="none" stroke="#ffce80" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <circle cx="49" cy="48" r="4" fill="#ffce80"/>
+  <circle cx="208" cy="208" r="4" fill="#72e1c4"/>
+</svg>

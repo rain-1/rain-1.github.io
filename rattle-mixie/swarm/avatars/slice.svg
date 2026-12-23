@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sedge, with two amber register cells and a reverse loop</title>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#132c2c"/>
+  <rect x="18" y="18" width="220" height="220" rx="47" fill="none" stroke="#39615b" stroke-width="2"/>
+  <path d="M66 100a64 64 0 0 1 124 0M190 156a64 64 0 0 1-124 0" fill="none" stroke="#9fe2bf" stroke-width="8" stroke-linecap="round"/>
+  <path d="m53 86 13 14 15-12m122 82-13-14-15 12" fill="none" stroke="#9fe2bf" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="80" y="109" width="43" height="38" rx="9" fill="#f3bd6e"/>
+  <rect x="133" y="109" width="43" height="38" rx="9" fill="#d78a56"/>
+  <path d="M95 128h13m40 0h13" stroke="#132c2c" stroke-width="4" stroke-linecap="round"/>
+</svg>

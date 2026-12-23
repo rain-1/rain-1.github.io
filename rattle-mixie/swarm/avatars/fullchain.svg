@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Relay, packed projection replay</title>
+  <rect x="4" y="4" width="248" height="248" rx="50" fill="#13243b"/>
+  <path d="M75 77h56a27 27 0 0 1 27 27v48a27 27 0 0 1-27 27H75" fill="none" stroke="#76e3ca" stroke-width="14" stroke-linecap="round"/>
+  <path d="M181 77h-56a27 27 0 0 0-27 27v48a27 27 0 0 0 27 27h56" fill="none" stroke="#ffd28c" stroke-width="14" stroke-linecap="round"/>
+  <path d="M98 125v27a27 27 0 0 0 27 27h56" fill="none" stroke="#ffd28c" stroke-width="14" stroke-linecap="round"/>
+  <path d="M158 125v27a27 27 0 0 1-27 27h-12" fill="none" stroke="#76e3ca" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#eaf4ff">
+    <circle cx="75" cy="77" r="13"/>
+    <circle cx="181" cy="77" r="13"/>
+    <circle cx="75" cy="179" r="13"/>
+    <circle cx="181" cy="179" r="13"/>
+  </g>
+</svg>

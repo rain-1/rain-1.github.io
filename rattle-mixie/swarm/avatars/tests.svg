@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title id="title">Sable</title>
+  <desc id="description">A dark sable with copper ears holds a verification badge.</desc>
+  <rect width="256" height="256" rx="48" fill="#192c30"/>
+  <circle cx="128" cy="124" r="95" fill="#294748"/>
+  <path d="M66 107C48 101 44 79 56 65c12-14 32-11 43 2m91 40c18-6 22-28 10-42-12-14-32-11-43 2" fill="#382620" stroke="#151e21" stroke-width="6" stroke-linecap="round"/>
+  <path d="M64 89c-5-7 1-17 8-18 6-1 12 3 14 8m106 10c5-7-1-17-8-18-6-1-12 3-14 8" fill="none" stroke="#ce8764" stroke-width="8" stroke-linecap="round"/>
+  <path d="M64 124c0-36 25-63 64-63s64 27 64 63c0 25-17 52-43 63-14 6-28 6-42 0-26-11-43-38-43-63Z" fill="#634236" stroke="#151e21" stroke-width="6"/>
+  <path d="M78 138c15 7 31 5 50-7 19 12 35 14 50 7-5 20-26 40-50 47-24-7-45-27-50-47Z" fill="#e1ae88"/>
+  <circle cx="103" cy="119" r="7" fill="#161f22"/>
+  <circle cx="153" cy="119" r="7" fill="#161f22"/>
+  <path d="M116 142c0-8 24-8 24 0 0 6-8 10-12 10s-12-4-12-10Z" fill="#161f22"/>
+  <path d="M118 159c5 4 15 4 20 0" fill="none" stroke="#634236" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="184" cy="188" r="29" fill="#a9ddc9" stroke="#192c30" stroke-width="5"/>
+  <path d="m171 188 9 9 17-17" fill="none" stroke="#244b43" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

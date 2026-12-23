@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, a bordered proof sheet with a reverse scan and check mark</title>
+  <rect x="4" y="4" width="248" height="248" rx="48" fill="#171c34"/>
+  <rect x="47" y="41" width="162" height="173" rx="16" fill="#252e50" stroke="#a9ade9" stroke-width="4"/>
+  <path d="M75 111h106m-106 60h106" stroke="#7383bc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M80 90l-12-11 12-11m-12 11h110" fill="none" stroke="#ffc28e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="87" cy="142" r="8" fill="#a9ade9"/>
+  <circle cx="114" cy="142" r="8" fill="#7383bc"/>
+  <circle cx="141" cy="142" r="8" fill="#a9ade9"/>
+  <circle cx="168" cy="142" r="8" fill="#7383bc"/>
+  <circle cx="186" cy="184" r="27" fill="#9be5cb" stroke="#171c34" stroke-width="5"/>
+  <path d="m174 184 8 8 16-17" fill="none" stroke="#171c34" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

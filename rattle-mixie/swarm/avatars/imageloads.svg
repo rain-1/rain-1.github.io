@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Lumen, a lantern illuminating a byte in memory</title>
+  <rect width="256" height="256" rx="45" fill="#162435"/>
+  <path d="M92 121 32 197h192l-60-76Z" fill="#f3bd68" opacity=".19"/>
+  <path d="M105 81V69a23 23 0 0 1 46 0v12" fill="none" stroke="#a7bccb" stroke-width="8"/>
+  <rect x="87" y="81" width="82" height="69" rx="14" fill="#2b4357" stroke="#a7bccb" stroke-width="5"/>
+  <rect x="104" y="94" width="48" height="43" rx="9" fill="#ffce78"/>
+  <path d="M128 105c-2 8-11 13-9 19 2 7 15 7 18 0 2-5-3-10-9-19Z" fill="#fff3cd"/>
+  <g stroke="#86a4ba" stroke-width="3">
+    <rect x="32" y="185" width="24" height="24" rx="5" fill="#2b4357"/>
+    <rect x="66" y="185" width="24" height="24" rx="5" fill="#2b4357"/>
+    <rect x="100" y="185" width="24" height="24" rx="5" fill="#2b4357"/>
+    <rect x="166" y="185" width="24" height="24" rx="5" fill="#2b4357"/>
+    <rect x="200" y="185" width="24" height="24" rx="5" fill="#2b4357"/>
+  </g>
+  <rect x="133" y="185" width="24" height="24" rx="5" fill="#ffce78" stroke="#fff3cd" stroke-width="3"/>
+  <path d="m140 197 3 3 7-7" fill="none" stroke="#162435" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

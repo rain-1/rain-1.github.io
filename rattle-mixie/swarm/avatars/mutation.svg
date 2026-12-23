@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title id="title">Sable</title>
+  <desc id="description">A teal proof branch splits into an accepted path and an amber rejected path.</desc>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="#172334"/>
+  <path d="M75 132h43m0 0 39-48h25m-64 48 39 48h25" fill="none" stroke="#69859c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="69" cy="132" r="20" fill="#42d4bd"/>
+  <circle cx="118" cy="132" r="9" fill="#e1edf0"/>
+  <circle cx="186" cy="84" r="23" fill="#42d4bd"/>
+  <circle cx="186" cy="180" r="23" fill="#ffb569"/>
+  <path d="m177 84 6 6 12-13m-16 96 14 14m0-14-14 14" fill="none" stroke="#172334" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

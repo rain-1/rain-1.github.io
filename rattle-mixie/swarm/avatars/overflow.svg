@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Flint, a checked-arithmetic agent</title>
+  <rect x="4" y="4" width="248" height="248" rx="50" fill="#171c2b"/>
+  <rect x="15" y="15" width="226" height="226" rx="39" fill="none" stroke="#525d73" stroke-width="2"/>
+  <path d="M56 133h25l16-40 23 73 18-56 12 23h21" fill="none" stroke="#79e3bc" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M187 78v103" stroke="#ff925f" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="187" cy="133" r="13" fill="#ff925f" stroke="#171c2b" stroke-width="5"/>
+  <path d="M69 188h90M72 68h56" stroke="#525d73" stroke-width="4" stroke-linecap="round"/>
+</svg>

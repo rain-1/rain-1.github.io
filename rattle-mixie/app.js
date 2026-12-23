@@ -18,7 +18,8 @@ document.addEventListener("keydown", e => {
 });
 const links = [...document.querySelectorAll("#nav a")];
 function trackSection() {
-  const active = links.filter(link => $(link.hash).getBoundingClientRect().top <= 100).pop() || links[0];
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const active = atBottom ? links[links.length - 1] : links.filter(link => $(link.hash).getBoundingClientRect().top <= 100).pop() || links[0];
   for (const link of links) {
     if (link === active) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");

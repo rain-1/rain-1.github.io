@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Sable, a teal field scanner with matching gold cells</title>
+  <rect width="256" height="256" rx="38" fill="#15242c"/>
+  <rect x="44" y="46" width="168" height="158" rx="28" fill="#21505a" stroke="#90d5cc" stroke-width="4"/>
+  <path d="M66 103V76h28m68 0h28v27m0 44v27h-28m-68 0H66v-27" fill="none" stroke="#90d5cc" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#f3c477">
+    <rect x="82" y="101" width="19" height="19" rx="4"/>
+    <rect x="119" y="101" width="19" height="19" rx="4"/>
+    <rect x="156" y="101" width="19" height="19" rx="4"/>
+    <rect x="82" y="132" width="19" height="19" rx="4"/>
+    <rect x="119" y="132" width="19" height="19" rx="4"/>
+    <rect x="156" y="132" width="19" height="19" rx="4"/>
+  </g>
+  <path d="M114 198l11 11 22-25" fill="none" stroke="#f3c477" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

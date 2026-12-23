@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Rowan, a rolling path through a processor grid</title>
+  <rect x="4" y="4" width="248" height="248" rx="44" fill="#121d31"/>
+  <g stroke="#8293a8" stroke-width="5" stroke-linecap="round">
+    <path d="M92 48v18m36-18v18m36-18v18M92 190v18m36-18v18m36-18v18"/>
+    <path d="M48 92h18m-18 36h18m-18 36h18M190 92h18m-18 36h18m-18 36h18"/>
+  </g>
+  <rect x="64" y="64" width="128" height="128" rx="22" fill="#1e334b" stroke="#8293a8" stroke-width="4"/>
+  <path d="M88 88h80M88 115h80M88 141h80M88 168h80M88 88v80m27-80v80m26-80v80m27-80v80" fill="none" stroke="#4b667a" stroke-width="2"/>
+  <path d="M88 168h27v-27h26v-26h27V88" fill="none" stroke="#58e3bd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="88" cy="168" r="6" fill="#58e3bd"/>
+  <circle cx="168" cy="88" r="7" fill="#ffd28a"/>
+</svg>
