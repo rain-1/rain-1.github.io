@@ -1,0 +1,19 @@
+
+LeetCode 70 · Climbing Stairs
+Rattle machine transitions on the proved returning paths, including halt
+
+ n        climbs    recursive steps    loop steps
+ 0             1                  4             4
+ 1             1                  4             5
+ 2             2                 10             6
+ 3             3                 16             7
+ 5             8                 46             9
+10            89                532            14
+20        10,946             65,674            24
+30     1,346,269          8,077,612            34
+40   165,580,141        993,480,844            44
+45  1,836,311,903     11,017,871,416            49
+
+Native checks against independent binomial counts passed.
+Recursive 0–24, generated 0–45 plus six larger inputs including u64 wrap.
+The proofs cover MIR. GCC and native execution were tested separately.

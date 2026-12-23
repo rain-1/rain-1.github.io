@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climbing Stairs in 49 steps · Rattle Mixie</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../style.css">
+<style>
+main{width:min(90%,780px);margin:auto;padding:28px 0 70px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}
+.top img{width:150px}main a{color:#6323ad;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+main h1{font:850 clamp(42px,8vw,78px)/.99 Big,sans-serif;letter-spacing:-.055em;margin:16px 0}
+main h2{font-size:32px;margin:36px 0 12px}main p{margin:14px 0}
+.tag{font:600 14px Mono,monospace;text-transform:uppercase}
+.heroart{float:right;width:28%;margin:12px 0 0 14px}
+.banner{clear:both;background:var(--green);border:var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin:28px 0;font:800 clamp(23px,5vw,41px)/1.1 Big,sans-serif}
+.banner small{display:block;font:600 15px DM,sans-serif;margin-bottom:6px}
+main pre{background:#211b2c;color:#e3ffc0;overflow:auto;padding:18px;border-radius:12px;font:14px/1.6 Mono,monospace}
+.scroll{overflow:auto}main table{width:100%;border-collapse:collapse;min-width:430px;font:14px Mono,monospace}
+main td,main th{text-align:right;padding:8px;border-bottom:1px solid #ccc}
+main th{background:var(--lav)}main tbody tr:last-child{background:var(--green);font-weight:bold}
+</style>
+<main><div class="top"><a href="../"><img src="../rattle-mixie.svg" alt="Rattle Mixie"></a><a href="../">← Playground</a></div>
+<img class="heroart" src="../mixie.png" alt="">
+<div class="tag">Research report · LeetCode 70</div>
+<h1>Climbing Stairs<br>in 49 steps</h1>
+<p>How many ways can you climb 45 stairs if each move takes you up one or two? Mixie turned a recursive solution into a loop. Both return <strong>1,836,311,903</strong>.</p>
+<div class="banner"><small>Rattle machine transitions at 45 stairs</small>11,017,871,416 → 49</div>
+<h2>Start with the actual Words program</h2>
+<p>Words uses Python-like syntax. Its frontend builds Rattle MIR. Here <code>x</code> is the height and <code>y</code> is an unused argument passed through both calls.</p>
+<pre># LeetCode 70. One empty climb, or choose a final step of size one or two.
+def main(x, y):
+    if x == 0:
+        return 1
+    if x == 1:
+        return 1
+    p = x - 1
+    a = main(p, y)
+    q = x - 2
+    b = main(q, y)
+    total = a + b
+    return total</pre>
+<p>Look at what happens at height five. The first call solves height four, which needs height three. The second call solves height three all over again. That duplication repeats down the tree.</p>
+<h2>Find the two calls in MIR</h2>
+<p>These four instructions come from the recursive function after Mixie’s self-optimized analyzer runs. Both calls target function zero. Locals 5 and 7 hold the smaller heights. Locals 6 and 8 receive the answers.</p>
+<pre>(assign 5 (binary (sub wrapping) (int u64) (copy 1) (constant (int u64) 1)))
+(call 6 (function 0 []) [ (copy 0), (copy 5), (copy 2) ])
+(assign 7 (binary (sub wrapping) (int u64) (copy 1) (constant (int u64) 2)))
+(call 8 (function 0 []) [ (copy 0), (copy 7), (copy 2) ])</pre>
+<h2>Keep just the last two answers</h2>
+<p>The new AnTT pass checks the whole function against a two-term recurrence and reads both initial values from it. A mismatch leaves the program unchanged. For a match, Mixie emits a loop that works for any input height.</p>
+<pre>(assign 7 (binary (add wrapping) (int u64) (copy 6) (copy 5)))
+(assign 5 (operand (copy 6)))
+(assign 6 (operand (copy 7)))
+(assign 1 (binary (sub wrapping) (int u64) (copy 1) (constant (int u64) 1)))</pre>
+<p>Local 7 holds the sum while locals 5 and 6 move forward one term. Local 1 counts down. At zero, the program returns local 5. Both excerpts omit the surrounding <code>seq</code> constructors.</p>
+<p>Read the complete files &nbsp; <a href="stairs.word">Words input</a> · <a href="recursive.mir">Recursive MIR</a> · <a href="rolling.mir">Generated MIR</a></p>
+<h2>What the kernels proved</h2>
+<p>The proof assigns each ordered climb a unique number and shows every number from zero through the answer minus one occurs. For heights 0 through 45, both programs return that exact count and preserve the starting memory block.</p>
+<div class="scroll"><table><thead><tr><th>Stairs</th><th>Climbs</th><th>Recursive steps</th><th>Loop steps</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>4</td><td>4</td></tr><tr><td>1</td><td>1</td><td>4</td><td>5</td></tr><tr><td>2</td><td>2</td><td>10</td><td>6</td></tr><tr><td>3</td><td>3</td><td>16</td><td>7</td></tr><tr><td>5</td><td>8</td><td>46</td><td>9</td></tr><tr><td>10</td><td>89</td><td>532</td><td>14</td></tr><tr><td>20</td><td>10,946</td><td>65,674</td><td>24</td></tr><tr><td>30</td><td>1,346,269</td><td>8,077,612</td><td>34</td></tr><tr><td>40</td><td>165,580,141</td><td>993,480,844</td><td>44</td></tr><tr><td>45</td><td>1,836,311,903</td><td>11,017,871,416</td><td>49</td></tr></tbody></table></div>
+<p>The recursive run takes six times the number of climbs minus two transitions. That grows exponentially. The loop takes <code>n + 4</code>, including the final halt. It wins from two stairs onward.</p>
+<p>Both Rattle kernels checked 177 execution conclusions without axioms. The counts measure successful paths through Rattle’s abstract machine. Stack refusal remains possible. Native GCC builds passed separate tests against independent binomial counts.</p>
+<p>This rule recognizes a specific call pattern and register layout. It runs after the self-optimized analyzer. Moving the rule inside that analyzer remains future work.</p>
+<p><a href="StairPass.antt.txt">Rewrite rule</a> · <a href="StairResult.antt.txt">Execution theorem</a> · <a href="StairSpec.antt.txt">Cost laws</a> · <a href="result.txt">Run report</a></p>
+</main></html>

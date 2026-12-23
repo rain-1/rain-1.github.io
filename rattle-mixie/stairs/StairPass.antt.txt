@@ -1,0 +1,70 @@
+-- Eliminate overlapping recursive calls on the canonical Words subset
+-- of Rattle MIR. Both initial conditions come from the input table.
+use Mixer.ReflectCheck as C
+from Mixer.ReflectCodec use both, domain, encode, roundtrip
+from Mixer.StageProgram use Module
+from Mixer.Words use Code, op, branch, while, end, imm
+from Mixer.StageBytes use Word
+from Prim.Native.Nat use ℕ
+from RattleLanguage.Syntax use Operand, copy, constant
+from native.Bool use ltb, ltb-eq-true_iff
+from std.List use [], ◌∷◌
+from std.Bool use Bool, cond, true, ◌&&◌
+from std.Option use some-injective
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+abbrev ret : Operand → Code
+ret v = op 11 1 v (imm 0) 0 end
+
+abbrev pub combine : Code
+combine = op 2 5 (copy 1) (imm 1) 0
+    (op 10 6 (copy 5) (copy 2) 0
+    (op 2 7 (copy 1) (imm 2) 0
+    (op 10 8 (copy 7) (copy 2) 0
+    (op 1 9 (copy 6) (copy 8) 0 (ret (copy 9))))))
+
+abbrev pub second : ℕ → Code
+second b = branch 14 (copy 1) (imm 1) (ret (imm b)) end combine
+
+abbrev pub recursive : ℕ → ℕ → Module
+recursive a b = [ (5, branch 14 (copy 1) (imm 0) (ret (imm a)) end (second b)) ]
+
+abbrev move : ℕ → Operand → Code → Code
+move i x = op 0 i x (imm 0) 0
+
+abbrev pub step : Code
+step = op 1 7 (copy 6) (copy 5) 0
+    (move 5 (copy 6) (move 6 (copy 7)
+    (op 2 1 (copy 1) (imm 1) 0 end)))
+
+abbrev pub rolling : ℕ → ℕ → Module
+rolling a b = [ (3, move 5 (imm a) (move 6 (imm b)
+    (while 15 (copy 1) (imm 0) step (ret (copy 5))))) ]
+
+-- Candidate extraction alone is never permission to rewrite. Compare
+-- every instruction, selector, operand, type and function in the table.
+abbrev pub seeds : Module → ℕ × ℕ
+seeds ((_, branch _ _ _ (op _ _ (constant _ a) _ _ _) _
+    (branch _ _ _ (op _ _ (constant _ b) _ _ _) _ _)) ∷ _) = (a, b)
+seeds _ = (0, 0)
+
+abbrev pub matches : Module → Bool
+matches ps = let s = seeds ps in
+    domain ps && (ltb s.0 18446744073709551616 && (ltb s.1 18446744073709551616 &&
+    C.same (encode ps) (encode (recursive s.0 s.1))))
+
+abbrev pub optimize : Module → Module
+optimize ps = let s = seeds ps in cond (matches ps) (rolling s.0 s.1) ps
+
+pub sound : (ps : Module) → matches ps ≡ true →
+    (ps ≡ recursive (seeds ps).0 (seeds ps).1) × Word (seeds ps).0 × Word (seeds ps).1
+sound ps h =
+    let s = seeds ps in let q = recursive s.0 s.1 in
+    let x = both (both h).1 in let y = both x.1 in
+    let eq = C.equal (encode ps) (encode q) y.1 in
+    (some-injective ps q (sym (roundtrip ps (both h).0) ∙ rw eq (roundtrip q refl)),
+     (ltb-eq-true_iff _ _).0 x.0, (ltb-eq-true_iff _ _).0 y.0)
+
+pub fires : (a b : ℕ) → Word a → Word b → optimize (recursive a b) ≡ rolling a b
+fires a b ha hb = rw ((ltb-eq-true_iff _ _).1 ha, (ltb-eq-true_iff _ _).1 hb,
+    C.self (encode (recursive a b))) refl

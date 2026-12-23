@@ -1,0 +1,61 @@
+-- Refinement of a returning computation, with unchanged bytes, a
+-- caller bound and exact work. Stack refusal is not a successful replay.
+use Mixer.MeasuredRules as R
+use Mixer.ReflectEffects as E
+use Mixer.SoloSteps as S
+from Mixer.Replay use Replay
+from Mixer.StageBytes use block, Word
+from Mixer.StageProgram use compiled, Module
+from Mixer.StageLink use invoke
+from Mixer.StairPass use recursive, rolling, optimize, matches, seeds, sound
+from Mixer.StairSpec use before, after, total, value, ways, exact
+from Mixer.StairRun use tree, loop
+from Mixer.Words use link
+from Mixer.Arena use num
+from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌≤◌
+from RattleDenotation.Program use enter
+from RattleLanguage.Bytes use Bytes
+from RattleLanguage.Syntax use Function
+from RattleLanguage.Value use Value
+from RattleMemory.Memory use Memory
+from std.List use List
+from std.Bool use true, false
+from std.Path use refl, subst, ◌≡◌
+
+mod _ (fs : List Function) (d : ℕ) (bs : Bytes) (n y v c : ℕ) where
+  pub record Executes : Type 1 where
+    pub machine : S.Returned (link fs) (suc d) (block bs) (invoke 0 n y) (num v) (block bs)
+    pub time : S.transitions machine ≡ c
+    pub only : (x : Value) (z : Memory) →
+        Replay (link fs) Value (block bs) (enter (link fs) (invoke 0 n y)) x z →
+        (x ≡ num v) × (z ≡ block bs)
+
+  lift : {cost : ℕ} → R.Entry fs d bs 0 n y v cost → cost + 3 ≡ c → Executes
+  lift h eq = let r = S.timed (invoke 0 n y) h.exact.path in
+      record { machine = r.0; time = omega (r.1, h.time, eq);
+      only = E.unique fs h.exact }
+
+abbrev pub Comparison : List Function → List Function → Bytes → ℕ → ℕ → ℕ → Type 1
+Comparison src dst bs n y v =
+    Executes src n bs n y v (before n) × Executes dst 0 bs n y v (after n)
+
+pub pair : (a b : ℕ) → Word a → Word b → (bs : Bytes) (n y : ℕ) → Word n → Word y →
+    Comparison (compiled (recursive a b)) (compiled (rolling a b)) bs n y (value a b n)
+pair a b ha hb bs n y w wy =
+    (lift _ _ _ _ _ _ _ (tree a b ha hb bs y wy n n omega w) (total n),
+     lift _ _ _ _ _ _ _ (loop a b ha hb bs y wy n w) omega)
+
+-- The two cases cover every input, including malformed programs.
+pub unchanged : (ps : Module) → matches ps ≡ false → optimize ps ≡ ps
+unchanged ps h = rw h refl
+
+pub correct : (ps : Module) → matches ps ≡ true → (bs : Bytes) (n y : ℕ) → Word n → Word y →
+    Comparison (compiled ps) (compiled (optimize ps)) bs n y (value (seeds ps).0 (seeds ps).1 n)
+correct ps h bs n y w wy =
+    let s = seeds ps in let ok = sound ps h in
+    rw (h, ok.0) (pair s.0 s.1 ok.1 ok.2 bs n y w wy)
+
+pub climbing : (bs : Bytes) (n y : ℕ) → n ≤ 45 → Word y →
+    Comparison (compiled (recursive 1 1)) (compiled (optimize (recursive 1 1))) bs n y (ways n)
+climbing bs n y h w = subst (Comparison _ _ bs n y) (exact n h).0
+    (correct (recursive 1 1) refl bs n y omega w)

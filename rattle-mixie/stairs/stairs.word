@@ -1,0 +1,12 @@
+# LeetCode 70. One empty climb, or choose a final step of size one or two.
+def main(x, y):
+    if x == 0:
+        return 1
+    if x == 1:
+        return 1
+    p = x - 1
+    a = main(p, y)
+    q = x - 2
+    b = main(q, y)
+    total = a + b
+    return total
