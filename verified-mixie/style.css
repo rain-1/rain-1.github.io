@@ -38,6 +38,12 @@ h1{font-size:clamp(7rem,11.9vw,10rem);line-height:.96;letter-spacing:-.052em;dis
 .button:hover{color:white;background:#5222c4;box-shadow:2px 2px var(--ink);transform:translate(2px,2px)}
 figure{position:relative}
 figure img{width:100%;height:auto;display:block}
+figure a{position:absolute;left:8.5%;width:18%;height:13%;top:26.5%;display:flex;align-items:center;border-radius:12px}
+figure a[href="#second"]{top:42%;width:19%}
+figure a[href="#third"]{top:56.5%;left:9.5%;width:19%}
+figure a span{position:absolute;left:104%;white-space:nowrap;pointer-events:none;visibility:hidden;background:var(--lime);color:var(--ink);font:600 .85rem var(--mono);padding:6px 10px;border:var(--line);border-radius:8px;box-shadow:2px 2px var(--ink)}
+figure a:is(:hover,:focus-visible) span{visibility:visible}
+figure a:is(:hover,:focus-visible){outline:3px solid var(--purple);outline-offset:0}
 .band{border-block:var(--line);background:var(--lilac);padding:29px 0 36px}
 .band h2{justify-content:center;gap:1.4rem}
 .band h2:before,.band h2:after{content:'';flex:1;height:1.5px;background:var(--ink)}
