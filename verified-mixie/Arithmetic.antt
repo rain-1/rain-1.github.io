@@ -1,0 +1,65 @@
+-- An open arithmetic fragment. One free natural stays unknown throughout compilation.
+from Mixie.Stage use Tree, arg, atom, branch, builds, form, generate, here, label, later,
+    mix, plus, quote, run, symbol, times, walkL, walkR
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+pub data Expr : Type 0 where
+    input : Expr
+    literal : ℕ → Expr
+    add mul : Expr → Expr → Expr
+
+abbrev pub meaning : Expr → ℕ → ℕ
+meaning input x = x
+meaning (literal n) x = n
+meaning (add a b) x = meaning a x + meaning b x
+meaning (mul a b) x = meaning a x * meaning b x
+
+abbrev pub encode : Expr → Tree
+encode input = arg
+encode (literal n) = atom n
+encode (add a b) = later (label 0) (encode a) (encode b)
+encode (mul a b) = later (label 1) (encode a) (encode b)
+
+-- The only executable translation strategy is this ordinary Mixie program.
+abbrev pub evaluator : Tree
+evaluator = branch (form 0) arg
+    (branch (form 6) here
+        (branch (symbol 0) (later plus walkL walkR) (later times walkL walkR)))
+
+abbrev pub compiler : Tree
+compiler = generate evaluator
+
+abbrev pub residual : Expr → Tree
+residual e = run compiler (encode e)
+
+-- This relation rules out any surviving source dispatch or interpreter calls.
+pub data Straight : Tree → Type 0 where
+    variable : Straight arg
+    constant : (n : ℕ) → Straight (quote (atom n))
+    sum : {a b : Tree} → Straight a → Straight b → Straight (later plus a b)
+    product : {a b : Tree} → Straight a → Straight b → Straight (later times a b)
+
+straight : (e : Expr) → Straight (mix evaluator (encode e))
+straight input = variable
+straight (literal n) = constant n
+straight (add a b) = sum (straight a) (straight b)
+straight (mul a b) = product (straight a) (straight b)
+
+pub dispatch-free : (e : Expr) → Straight (residual e)
+dispatch-free e = rw (builds evaluator (encode e)) (straight e)
+
+sound : (e : Expr) (x : ℕ) → run (mix evaluator (encode e)) (atom x) ≡ atom (meaning e x)
+sound input x = refl
+sound (literal n) x = refl
+sound (add a b) x = rw (sound a x, sound b x) refl
+sound (mul a b) x = rw (sound a x, sound b x) refl
+
+pub correct : (e : Expr) (x : ℕ) → run (residual e) (atom x) ≡ atom (meaning e x)
+correct e x = ap (λ p. run p (atom x)) (builds evaluator (encode e)) ∙ sound e x
+
+abbrev pub example : Tree
+example = residual (mul (add input (literal 2)) input)
+
+pub example-result : run example (atom 5) ≡ atom 35
+example-result = refl

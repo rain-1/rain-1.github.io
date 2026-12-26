@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verified Mixie — The three Futamura projections in AnTT</title>
+<meta name="description" content="Watch a specializer compile itself. Explore the three Futamura projections, their AnTT proofs and working examples from arithmetic, Rattle MIR and Mini-AnTT.">
+<meta name="theme-color" content="#fff9e9">
+<meta property="og:image" content="https://rain-1.github.io/verified-mixie/mixie.webp">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="mixie.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to article</a>
+<header><nav class="wrap" aria-label="Main"><a class="brand" href="#top"><img width="39" height="39" src="mark.svg" alt=""> Mixie</a>
+<a href="#projections">Projections</a><a href="#proofs">Proofs</a><a href="#examples">Examples</a><a class="outline" href="#lab">Playground <span>↘</span></a></nav></header>
+<main id="main">
+<div class="hero wrap">
+<div class="copy">
+<div class="eyebrow"><i></i> Formally verified in AnTT</div>
+<h1>Mixie <span class="stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 12 7 7L22 4" stroke="currentColor" fill="none" stroke-width="4"/></svg>Verified</span></h1>
+<p class="lead">A specializer that can<br>specialize itself.</p>
+<p>Turn an interpreter into a compiler, then build a compiler generator. Explore all three Futamura projections and the machine-checked proofs behind them.</p>
+<div class="actions"><a href="#lab" class="button">Try it live <span>↓</span></a><a href="#proofs">Read the proofs <span>↘</span></a></div>
+</div>
+<figure><img src="mixie.webp" alt="Many-eyed green Mixie checks a proof with a pencil, purple tentacles curled around a vintage computer." width="1254" height="1254" fetchpriority="high">
+</figure>
+</div>
+<section class="band" id="projections" aria-labelledby="band-title"><div class="wrap">
+<h2 class="eyebrow" id="band-title">The three Futamura projections</h2>
+<div class="triptych">
+<a href="#first"><span>01</span><div><h3>Program</h3><code>mix i p</code></div></a>
+<a href="#second"><span>02</span><div><h3>Compiler</h3><code>mix M i</code></div></a>
+<a href="#third"><span>03</span><div><h3>Generator</h3><code>mix M M</code></div></a>
+</div></div></section>
+<div class="wrap">
+<section id="lab">
+<div class="eyebrow"><i></i> Interactive playground</div>
+<h2>Watch the interpreter disappear.</h2>
+<p>Pick a program. Mixie knows its shape at compile time. Only <code>x</code> has to wait until the program runs. Move the slider to reuse the very same compiled tree.</p>
+<noscript>Enable JavaScript to run the playground. The full worked example and proofs follow below.</noscript>
+<div class="console">
+<div class="control"><label for="program">Source program</label><select id="program"><option>(x + 2) × x</option><option>x × x + 3</option><option>(x + 1) × (x + 2)</option><option>2 + 3</option></select>
+<label for="input">Input x = <output id="number" for="input">5</output></label><input id="input" type="range" min="0" max="25" value="5"></div>
+<div class="screens"><div><div class="label">01 &nbsp; Encoded source</div><pre id="encoded"></pre></div>
+<div><div class="label">02 &nbsp; Residual program</div><pre id="output"></pre></div></div>
+<div class="results" aria-live="polite"><div>Interpreted <strong id="original"></strong></div><b id="equal"></b><div>Compiled <strong id="answer"></strong></div></div>
+<details><summary>Inspect the generator and compiler <span id="fixed"></span></summary>
+<p>The browser runs <code>M</code> on two copies of itself, then runs the resulting generator on the arithmetic interpreter. The check compares the entire regenerated tree with the original generator.</p>
+<div class="label">boot = interpret M M M</div><pre id="boot-tree"></pre>
+<div class="label">evaluator</div><pre id="interpreter-tree"></pre>
+<div class="label">compiler = run boot evaluator</div><pre id="compiler-tree"></pre></details>
+</div>
+<p class="fine">This <a href="mixie.js">JavaScript port</a> executes the tree operations locally. The proofs below concern the AnTT definitions. The browser compares individual runs. The displayed generator, compiler and first residual tree were also checked against AnTT’s normal forms.</p>
+</section>
+<div class="article">
+<aside><nav aria-label="Article"><h2 class="eyebrow">On this page</h2>
+<a href="#proofs">The formal model</a>
+<a href="#first">01 &nbsp; Program</a><a href="#second">02 &nbsp; Compiler</a><a href="#third">03 &nbsp; Generator</a>
+<a href="#bootstrap">Self-application</a><a href="#examples">Arithmetic</a><a href="#mir">Rattle MIR</a><a href="#mini">Mini-AnTT</a><a href="#routes">Proof checking</a><a href="#checks">Verification record</a>
+</nav></aside>
+<article>
+<section id="proofs">
+<div class="eyebrow"><i></i> The formal model</div>
+<h2>Two inputs at different times.</h2>
+<p>Imagine an interpreter reading the same formula a thousand times. It keeps asking whether each node means addition or multiplication. Give it the formula in advance and it can answer those questions once. What remains is a <em>residual program</em> that takes only the number.</p>
+<p>Mixie is a small functional language with explicit staging. AnTT defines its syntax, gives it meaning and checks the proofs. Inside Mixie, a program, the data it reads and the code it produces all have the same type.</p>
+<div class="listing"><div>Stage.antt <span> L16–21</span></div><pre tabindex="0"><code><b>pub</b> <b>data</b> Tree : <b>Type</b> 0 <b>where</b>
+  arg here walkL walkR loopL loopR : Tree
+  atom : ℕ <b>→</b> Tree
+  quote : Tree <b>→</b> Tree
+  branch : Key <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree
+  later : Prim <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree</code></pre></div>
+<p>That shared type lets us hand a program its own syntax. The staging rules tell us what that program can do with it. Write <code>interpret p s x</code> for a program <code>p</code> with a static tree <code>s</code> and a dynamic tree <code>x</code>. Write <code>run e x</code> when all the static work is done.</p>
+<div class="table"><table><thead><tr><th>Instruction</th><th>When specializing on s</th></tr></thead><tbody>
+<tr><td><code>arg</code></td><td>Keep the future input as a variable.</td></tr>
+<tr><td><code>here</code></td><td>Freeze the current static node as <code>quote s</code>.</td></tr>
+<tr><td><code>walkL / walkR</code></td><td>Use the result already computed for a static child.</td></tr>
+<tr><td><code>loopL / loopR</code></td><td>Keep the recursive call on a dynamic child.</td></tr>
+<tr><td><code>branch k a b</code></td><td>Test the static node against key <code>k</code> and take the matching arm.</td></tr>
+<tr><td><code>later k a b</code></td><td>Keep primitive <code>k</code> with two specialized operands.</td></tr>
+</tbody></table></div>
+<p>All recursion descends finite trees. A <code>fold</code> visits both children of a branch or primitive, treating quoted syntax as opaque. The interpreter folds over the dynamic input and, at each node, folds over the static input. The specializer <code>mix</code> needs only the static fold.</p>
+<details><summary>Read the evaluator and both folds</summary><div class="listing"><div>Stage.antt <span> L56–90</span></div><pre tabindex="0"><code>-- Static and dynamic recursion both use this fold. Quotes are opaque.
+<b>abbrev</b> <b>pub</b> Step : <b>Type</b> 0
+Step = Tree <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree
+
+<b>abbrev</b> <b>pub</b> fold : Step <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree
+fold f z (branch k a b) = f (branch k a b) (fold f z a) (fold f z b)
+fold f z (later k a b) = f (later k a b) (fold f z a) (fold f z b)
+fold f z t = f t z z
+
+-- Ordinary evaluation. u,v are dynamic subcalls and l,r static subcalls.
+<b>abbrev</b> <b>pub</b> eval : Tree <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree <b>→</b> Step
+eval arg x u v s l r = x
+eval here x u v s l r = s
+eval walkL x u v s l r = l
+eval walkR x u v s l r = r
+eval loopL x u v s l r = u
+eval loopR x u v s l r = v
+eval (atom n) x u v s l r = atom n
+eval (quote a) x u v s l r = a
+eval (branch k a b) x u v s l r = cond (hits k s) (eval a x u v s l r) (eval b x u v s l r)
+eval (later k a b) x u v s l r = apply k (eval a x u v s l r) (eval b x u v s l r)
+
+-- Missing static children denote the identity program. Missing dynamic
+-- children return its syntax. Both conventions are observable and total.
+<b>abbrev</b> <b>pub</b> source : Tree <b>→</b> Tree <b>→</b> Step
+source p s x u v = fold (eval p x u v) x s
+
+<b>abbrev</b> <b>pub</b> interpret : Tree <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree
+interpret p s = fold (source p s) arg
+
+<b>abbrev</b> <b>pub</b> execute : Tree <b>→</b> Step
+execute e x u v = eval e x u v arg x x
+
+<b>abbrev</b> <b>pub</b> run : Tree <b>→</b> Tree <b>→</b> Tree
+run e = fold (execute e) arg</code></pre></div></details>
+<details><summary>Read all ten specialization rules</summary><div class="listing"><div>Stage.antt <span> L92–106</span></div><pre tabindex="0"><code>-- The specializer never consults x.
+<b>abbrev</b> <b>pub</b> spec : Tree <b>→</b> Step
+spec arg s l r = arg
+spec here s l r = quote s
+spec walkL s l r = l
+spec walkR s l r = r
+spec loopL s l r = loopL
+spec loopR s l r = loopR
+spec (atom n) s l r = atom n
+spec (quote a) s l r = quote a
+spec (branch k a b) s l r = cond (hits k s) (spec a s l r) (spec b s l r)
+spec (later k a b) s l r = later k (spec a s l r) (spec b s l r)
+
+<b>abbrev</b> <b>pub</b> mix : Tree <b>→</b> Tree <b>→</b> Tree
+mix p = fold (spec p) arg</code></pre></div></details>
+</section>
+<section id="first">
+<div class="eyebrow"><i></i> Projection 01 &nbsp; / &nbsp; Program</div>
+<h2>Fix the source program.</h2>
+<p>Let <code>i</code> be an interpreter and <code>p</code> an encoded source program. Specializing <code>i</code> on <code>p</code> produces executable code. For every future input, that code must give the same answer as the interpreter.</p>
+<div class="law">run (mix i p) x ≡ interpret i p x</div>
+<p>The theorem uses more general names. Its <code>p</code> can be any Mixie tree, and its <code>s</code> any static input. The proof starts with <strong>one node</strong>. Hold the dynamic node <code>x</code> and its two recursive results <code>u, v</code> fixed. Let <code>l, r</code> stand for arbitrary residual programs for the static children.</p>
+<div class="listing"><div>Stage.antt <span> L132–135</span></div><pre tabindex="0"><code>local-law : (p x u v s l r : Tree)
+    <b>→</b> execute (spec p s l r) x u v <b>≡</b> eval p x u v s (execute l x u v) (execute r x u v)
+local-law arg x u v s l r = <b>refl</b>
+local-law here x u v s l r = <b>refl</b></code></pre></div>
+<p>For <code>here</code>, specializing builds a quote and executing it unwraps the quote. Both sides reduce to <code>s</code>, so reflexivity (<code>refl</code>) closes the case. For <code>later</code>, the two induction hypotheses give paths between corresponding operands. Applying the same primitive at every point <code>i</code> along those paths gives a path between the results.</p>
+<div class="listing"><div>Stage.antt <span> L142–146</span></div><pre tabindex="0"><code>local-law (branch k a b) x u v s l r =
+    distribute (at-input x u v) (hits k s) (spec a s l r) (spec b s l r) <b>∙</b> <b>λ</b> i.
+    cond (hits k s) (local-law a x u v s l r i) (local-law b x u v s l r i)
+local-law (later k a b) x u v s l r =
+    <b>λ</b> i. apply k (local-law a x u v s l r i) (local-law b x u v s l r i)</code></pre></div>
+<p>The branch case has a wrinkle. With an arbitrary <code>s</code>, AnTT cannot reduce <code>hits k s</code> yet. The lemma <code>distribute</code> splits on the Boolean and moves execution inside the conditional. Path composition <code>∙</code> then joins that step to the two child proofs.</p>
+<h3>Lift one step to the whole tree</h3>
+<p>Fold fusion says that if <code>h</code> commutes with one step, it commutes with a traversal, provided we also transform the default value for missing children.</p>
+<div class="listing"><div>Stage.antt <span> L109–111</span></div><pre tabindex="0"><code><b>pub</b> fusion : (h : Tree <b>→</b> Tree) (f g : Step) (z : Tree)
+    <b>→</b> ((s l r : Tree) <b>→</b> h (f s l r) <b>≡</b> g s (h l) (h r))
+    <b>→</b> (t : Tree) <b>→</b> h (fold f z t) <b>≡</b> fold g (h z) t</code></pre></div>
+<p>First choose <code>h</code> to execute code at the current dynamic node. This fuses specialization and execution over the static tree. The missing child <code>arg</code> now evaluates to <code>x</code>, exactly the default the interpreter expects. Then use identity for <code>h</code> on the dynamic fold. The inner proof supplies the outer step.</p>
+<div class="listing"><div>Stage.antt <span> L149–152</span></div><pre tabindex="0"><code><b>pub</b> first : (p s x : Tree) <b>→</b> run (mix p s) x <b>≡</b> interpret p s x
+first p s =
+    fusion (<b>λ</b> t. t) (execute (mix p s)) (source p s) arg
+      <b>λ</b> x u v. fusion (at-input x u v) (spec p) (eval p x u v) arg (local-law p x u v) s</code></pre></div>
+<details><summary>See the induction behind fusion</summary><div class="listing"><div>Stage.antt <span> L109–130</span></div><pre tabindex="0"><code><b>pub</b> fusion : (h : Tree <b>→</b> Tree) (f g : Step) (z : Tree)
+    <b>→</b> ((s l r : Tree) <b>→</b> h (f s l r) <b>≡</b> g s (h l) (h r))
+    <b>→</b> (t : Tree) <b>→</b> h (fold f z t) <b>≡</b> fold g (h z) t
+fusion h f g z law (branch k a b) = law (branch k a b) (fold f z a) (fold f z b) <b>∙</b> <b>λ</b> i.
+    g (branch k a b) (fusion h f g z law a i) (fusion h f g z law b i)
+fusion h f g z law (later k a b) = law (later k a b) (fold f z a) (fold f z b) <b>∙</b> <b>λ</b> i.
+    g (later k a b) (fusion h f g z law a i) (fusion h f g z law b i)
+fusion h f g z law arg = law arg z z
+fusion h f g z law here = law here z z
+fusion h f g z law walkL = law walkL z z
+fusion h f g z law walkR = law walkR z z
+fusion h f g z law loopL = law loopL z z
+fusion h f g z law loopR = law loopR z z
+fusion h f g z law (quote q) = law (quote q) z z
+fusion h f g z law (atom n) = law (atom n) z z
+
+<b>abbrev</b> at-input : Tree <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree <b>→</b> Tree
+at-input x u v e = execute e x u v
+
+distribute : (f : Tree <b>→</b> Tree) (c : Bool) (a b : Tree) <b>→</b> f (cond c a b) <b>≡</b> cond c (f a) (f b)
+distribute f true a b = <b>refl</b>
+distribute f false a b = <b>refl</b></code></pre></div></details>
+</section>
+<section id="second">
+<div class="eyebrow"><i></i> Projection 02 &nbsp; / &nbsp; Compiler</div>
+<h2>Fix the interpreter.</h2>
+<p>Suppose we want to compile many formulas. Can we do the work specific to the arithmetic interpreter just once? We can, if specialization itself is a program that Mixie can read.</p>
+<p>There are two things to keep straight. Lowercase <code>mix</code> is an AnTT function that specifies specialization. Uppercase <code>M</code> is a closed value of type <code>Tree</code>, written in Mixie’s own instructions. Here is the entire program.</p>
+<div class="listing"><div>Stage.antt <span> L158–163</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> M : Tree
+M = branch (form 1) (later wrap arg arg) (
+    branch (form 2) loopL (
+      branch (form 3) loopR (
+        branch (form 8) (later select here (later pair arg (later pair walkL walkR)))
+          (branch (form 9) (later rebuild here (later pair walkL walkR)) here))))</code></pre></div>
+<p>When we evaluate <code>interpret M p s</code>, the syntax <code>p</code> is static to <code>M</code>. The data <code>s</code> that <code>p</code> will specialize on is dynamic to <code>M</code>. This shift explains the curious-looking cases.</p>
+<ul>
+<li><strong>Form 1, here.</strong> The future input to <code>M</code> is the value we need to quote. <code>wrap</code> quotes its first operand.</li>
+<li><strong>Forms 2 and 3, static walks.</strong> A walk in <code>p</code> needs a specialization for a child of <code>s</code>. The loops in <code>M</code> supply those answers.</li>
+<li><strong>Form 8, branch.</strong> <code>select</code> reads the key from the source node, tests it against <code>s</code> and chooses one of the two specialized subtrees.</li>
+<li><strong>Form 9, later.</strong> <code>rebuild</code> copies the source operator onto the new children. The final fallback copies any other node intact.</li>
+</ul>
+<h3>Prove the two specializers agree</h3>
+<p>In <code>representation-step</code> we leave the recursive answers <code>l</code> and <code>r</code> arbitrary. Induction on <code>p</code> establishes the one-step equation without assuming that <code>M</code> already works. The leaf cases compute directly. The two binary cases rewrite both child results with <code>rw</code>. Fusion lifts this to all of <code>s</code>.</p>
+<details><summary>Inspect the representation induction</summary><div class="listing"><div>Stage.antt <span> L167–179</span></div><pre tabindex="0"><code>representation-step : (s l r p : Tree) <b>→</b> fold (eval M s l r) s p <b>≡</b> spec p s l r
+representation-step s l r arg = <b>refl</b>
+representation-step s l r here = <b>refl</b>
+representation-step s l r walkL = <b>refl</b>
+representation-step s l r walkR = <b>refl</b>
+representation-step s l r loopL = <b>refl</b>
+representation-step s l r loopR = <b>refl</b>
+representation-step s l r (quote q) = <b>refl</b>
+representation-step s l r (atom n) = <b>refl</b>
+representation-step s l r (branch k a b) =
+    <b>rw</b> (representation-step s l r a, representation-step s l r b) <b>refl</b>
+representation-step s l r (later k a b) =
+    <b>rw</b> (representation-step s l r a, representation-step s l r b) <b>refl</b></code></pre></div></details>
+<div class="listing"><div>Stage.antt <span> L181–185</span></div><pre tabindex="0"><code><b>pub</b> representation : (p s : Tree) <b>→</b> interpret M p s <b>≡</b> mix p s
+representation p = fusion (<b>λ</b> t. t) (source M p) (spec p) arg <b>λ</b> s l r. representation-step s l r p
+
+<b>abbrev</b> <b>pub</b> compiler : Tree <b>→</b> Tree
+compiler i = mix M i</code></pre></div>
+<p>Now freeze the interpreter <code>i</code> as the static argument to <code>M</code>. Apply the first projection and then the representation theorem.</p>
+<div class="law">run (compiler i) p<br> ≡ interpret M i p<br> ≡ mix i p</div>
+<div class="listing"><div>Stage.antt <span> L190–191</span></div><pre tabindex="0"><code><b>pub</b> second : (i p : Tree) <b>→</b> run (compiler i) p <b>≡</b> mix i p
+second i p = first M i p <b>∙</b> representation i p</code></pre></div>
+<p>This proves equality of the <strong>generated syntax</strong>. If we prove that <code>mix i p</code> contains no interpreter branches, we can transfer that fact to the actual compiler output.</p>
+</section>
+<section id="third">
+<div class="eyebrow"><i></i> Projection 03 &nbsp; / &nbsp; Generator</div>
+<h2>Specialize the specializer on itself.</h2>
+<p>We have a compiler for each interpreter. Can we generate those compilers using a single program? Choose <code>M</code> itself as the interpreter in the second projection. Its compiler specializes whatever interpreter we hand it next.</p>
+<div class="listing"><div>Stage.antt <span> L187–188</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> generator : Tree
+generator = mix M M</code></pre></div>
+<div class="listing"><div>Stage.antt <span> L193–197</span></div><pre tabindex="0"><code><b>pub</b> third : (i : Tree) <b>→</b> run generator i <b>≡</b> compiler i
+third = second M
+
+<b>pub</b> reproduce : run generator M <b>≡</b> generator
+reproduce = third M</code></pre></div>
+<p>Unfold <code>second M</code>. The left side becomes <code>run (mix M M) i</code> and the right side becomes <code>mix M i</code>. Those are the definitions of running the generator and building the compiler. That is why the entire proof is <code>third = second M</code>.</p>
+<p>One more substitution, <code>i = M</code>, gives <code>reproduce</code>. Hand the generator the specializer and it returns its own syntax.</p>
+</section>
+<section id="bootstrap">
+<div class="eyebrow"><i></i> Self-application</div>
+<h2>Where does the first generator come from?</h2>
+<p>Start with the ordinary interpreter. Put the same tree into each of its three argument slots. The first copy tells the interpreter what to do, the second is the source to inspect, and the third supplies the data to specialize on.</p>
+<div class="listing"><div>Stage.antt <span> L211–218</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> boot : Tree
+boot = interpret M M M
+
+<b>pub</b> bootstrap : boot <b>≡</b> generator
+bootstrap = representation M M
+
+<b>pub</b> fixed : run boot M <b>≡</b> boot
+fixed = <b>ap</b> (<b>λ</b> g. run g M) bootstrap <b>∙</b> reproduce <b>∙</b> <b>sym</b> bootstrap</code></pre></div>
+<p>The definition of <code>boot</code> uses only interpretation. The representation theorem identifies its result with the generator. To prove the fixed point, <code>ap</code> carries that equality through “run on M”, <code>reproduce</code> takes the middle step, and <code>sym</code> reverses the original equality.</p>
+<h3>From a running generator to a running program</h3>
+<div class="listing"><div>Stage.antt <span> L220–230</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> generate : Tree <b>→</b> Tree
+generate i = run boot i
+
+<b>pub</b> derives : (i : Tree) <b>→</b> generate i <b>≡</b> compiler i
+derives i = <b>ap</b> (<b>λ</b> g. run g i) bootstrap <b>∙</b> third i
+
+<b>pub</b> builds : (i p : Tree) <b>→</b> run (generate i) p <b>≡</b> mix i p
+builds i p = <b>ap</b> (<b>λ</b> c. run c p) (derives i) <b>∙</b> second i p
+
+<b>pub</b> executes : (i p x : Tree) <b>→</b> run (run (generate i) p) x <b>≡</b> interpret i p x
+executes i p x = <b>ap</b> (<b>λ</b> e. run e x) (builds i p) <b>∙</b> first i p x</code></pre></div>
+<p>Follow the argument slots in <code>executes</code>. First <code>run boot i</code> returns a compiler. Then the compiler consumes <code>p</code> and returns a program. Only the last call sees <code>x</code>. The proof uses <code>builds</code> to replace that program under execution, then finishes with <code>first</code>.</p>
+<div class="note"><strong>What does this buy a new language?</strong> For every interpreter tree we get agreement with that interpreter. To claim agreement with the source language, we still need to relate its encoding and interpreter to an independently stated meaning. Each example below makes that link explicit.</div>
+</section>
+<section id="examples">
+<div class="eyebrow"><i></i> Example 01 &nbsp; / &nbsp; Arithmetic</div>
+<h2>Follow a formula to 35.</h2>
+<p>Take <code>(x + 2) × x</code>. The arithmetic client encodes a variable as <code>arg</code>, a literal as an atom, addition with label 0 and multiplication with label 1. Its interpreter is just three tests.</p>
+<div class="listing"><div>Arithmetic.antt <span> L25–34</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> evaluator : Tree
+evaluator = branch (form 0) arg
+    (branch (form 6) here
+        (branch (symbol 0) (later plus walkL walkR) (later times walkL walkR)))
+
+<b>abbrev</b> <b>pub</b> compiler : Tree
+compiler = generate evaluator
+
+<b>abbrev</b> <b>pub</b> residual : Expr <b>→</b> Tree
+residual e = run compiler (encode e)</code></pre></div>
+<p>The outer node fails all three tests, so the final arm emits <code>times</code>. Its left child matches symbol 0 and emits <code>plus</code>. The literal matches form 6, so <code>here</code> freezes 2. Both occurrences of <code>x</code> become <code>arg</code>.</p>
+<pre class="trace"><code><b>Source</b>     mul (add input (literal 2)) input
+<b>Encoded</b>    later (label 1) (later (label 0) arg (atom 2)) arg
+<b>Residual</b>   later times (later plus arg (quote (atom 2))) arg
+<b>At x = 5</b>   (5 + 2) × 5  →  7 × 5  →  35</code></pre>
+<p>Try <code>2 + 3</code> in the <a href="#lab">playground</a>. The residual still adds two constants. Mixie removes the interpreter’s decisions while preserving the explicit staging of <code>later</code>.</p>
+<h3>Two properties, two inductions</h3>
+<p><code>Straight</code> describes the only allowable residual shapes. There is no constructor for source dispatch. A structural induction builds a witness for each expression, then <code>builds</code> transfers it to the generated code.</p>
+<details><summary>Why a surviving branch cannot pass</summary><div class="listing"><div>Arithmetic.antt <span> L37–50</span></div><pre tabindex="0"><code><b>pub</b> <b>data</b> Straight : Tree <b>→</b> <b>Type</b> 0 <b>where</b>
+    variable : Straight arg
+    constant : (n : ℕ) <b>→</b> Straight (quote (atom n))
+    sum : {a b : Tree} <b>→</b> Straight a <b>→</b> Straight b <b>→</b> Straight (later plus a b)
+    product : {a b : Tree} <b>→</b> Straight a <b>→</b> Straight b <b>→</b> Straight (later times a b)
+
+straight : (e : Expr) <b>→</b> Straight (mix evaluator (encode e))
+straight input = variable
+straight (literal n) = constant n
+straight (add a b) = sum (straight a) (straight b)
+straight (mul a b) = product (straight a) (straight b)
+
+<b>pub</b> dispatch-free : (e : Expr) <b>→</b> Straight (residual e)
+dispatch-free e = <b>rw</b> (builds evaluator (encode e)) (straight e)</code></pre></div></details>
+<p>For correctness, <code>meaning</code> evaluates each expression directly in natural numbers. The proof <code>sound</code> follows that recursion. In a product, rewriting with the two child equalities leaves exactly the same multiplication on both sides.</p>
+<div class="listing"><div>Arithmetic.antt <span> L52–59</span></div><pre tabindex="0"><code>sound : (e : Expr) (x : ℕ) <b>→</b> run (mix evaluator (encode e)) (atom x) <b>≡</b> atom (meaning e x)
+sound input x = <b>refl</b>
+sound (literal n) x = <b>refl</b>
+sound (add a b) x = <b>rw</b> (sound a x, sound b x) <b>refl</b>
+sound (mul a b) x = <b>rw</b> (sound a x, sound b x) <b>refl</b>
+
+<b>pub</b> correct : (e : Expr) (x : ℕ) <b>→</b> run (residual e) (atom x) <b>≡</b> atom (meaning e x)
+correct e x = <b>ap</b> (<b>λ</b> p. run p (atom x)) (builds evaluator (encode e)) <b>∙</b> sound e x</code></pre></div>
+<p>The proof covers every expression in this grammar and every natural input. A separate closed example reduces all the way to reflexivity, exercising the generator and compiler on concrete data.</p>
+<div class="listing"><div>Arithmetic.antt <span> L61–65</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> example : Tree
+example = residual (mul (add input (literal 2)) input)
+
+<b>pub</b> example-result : run example (atom 5) <b>≡</b> atom 35
+example-result = <b>refl</b></code></pre></div>
+</section>
+<section id="mir">
+<div class="eyebrow"><i></i> Example 02 &nbsp; / &nbsp; Rattle MIR</div>
+<h2>Keep the unknown branch.</h2>
+<p>Consider a decision tree in Rattle’s intermediate representation. We know local 0 is true and local 1 is false. Local 2 will only be known at runtime. The leaves refer to arbitrary MIR bodies in a table <code>t</code>.</p>
+<pre class="trace"><code><b>Before</b>                        <b>After</b>
+          test 2                        test 2
+          /    \                        /    \
+     test 0    test 1                 t 3    t 6
+      /  \      /  \
+    t 3  t 4  t 5  t 6</code></pre>
+<p>The encoder keeps both arms and tags known tests with their Boolean values. The Mixie program selects the left or right child for those tags. For an unknown test it retains the local number and both residual branches. Decoding yields one conditional.</p>
+<div class="listing"><div>Branches.antt <span> L133–140</span></div><pre tabindex="0"><code><b>abbrev</b> example-input : Decision
+example-input = test 2 (test 0 (leaf 3) (leaf 4)) (test 1 (leaf 5) (leaf 6))
+
+<b>abbrev</b> <b>pub</b> example : Mixie.Stage.Tree
+example = residual example-facts example-input
+
+<b>pub</b> example-result : (t : Table) <b>→</b> decode t example <b>≡</b> fork 2 (t 3) (t 6)
+example-result t = <b>refl</b></code></pre></div>
+<p>The key precondition is <code>Agrees f l</code>. Every claimed fact must hold in the starting locals. In the decision tree, tests only read locals. Writes and control transfers are confined to leaves, so an earlier test cannot invalidate the facts for a later one.</p>
+<div class="listing"><div>Branches.antt <span> L121–125</span></div><pre tabindex="0"><code><b>pub</b> preserve : (c : Context) (ts : List Ty) (l : Locals) (f : Facts) <b>→</b> Agrees f l <b>→</b>
+    (p : Body) <b>→</b> trace c ts l p <b>≡</b> trace c ts l (specialize f p)
+preserve c ts l f h (seq (Statement.cond (copy n) a b) skip) =
+    correct c ts l (arms a b) f h (root n)
+preserve c ts l f h p = <b>refl</b></code></pre></div>
+<p>Here <code>trace</code> is Rattle’s <code>run_body</code> semantics, including operations, calls and flow. For a known test the proof rewrites the read with the supplied fact and removes the trailing skip. For an unknown test it preserves the choice and uses the child proofs. The public pass handles a conditional reading a copied local followed by skip. Other outer body shapes pass through unchanged.</p>
+</section>
+<section id="mini">
+<div class="eyebrow"><i></i> Example 03 &nbsp; / &nbsp; Mini-AnTT</div>
+<h2>Compile a closure before its call.</h2>
+<p>Mini-AnTT is a fragment with binders, application, natural recursion and more. Here is the triangular-number function. Starting at zero, step <code>i</code> adds <code>i + 1</code> to the accumulator. At 10 the answer is 55.</p>
+<pre><code>(lam n Nat
+  (rec (lam i Nat Nat)
+       0
+       (lam i Nat (lam a Nat (+ a (suc i))))
+       n))</code></pre>
+<details><summary>Inspect the closed Mini-AnTT test</summary><div class="listing"><div>MiniTests.antt <span> L11–19</span></div><pre tabindex="0"><code><b>abbrev</b> <b>pub</b> triangle : Term
+triangle = lam nat (elimN (lam nat nat) (num 0)
+    (lam nat (lam nat (add (var 0) (inc (var 1))))) (var 0))
+
+<b>abbrev</b> <b>pub</b> sample : Answer
+sample = normalize 128 (app triangle (num 10))
+
+<b>pub</b> sum : sample <b>≡</b> answer nat (num 55)
+sum = <b>refl</b></code></pre></div></details>
+<p>Its compiler emits a tree of stack instructions. Addition sequences the left operand, the right operand and the add instruction. A lambda instead puts the compiled body inside a closure. At call time the machine extends the saved environment with the argument, preserving lexical scope.</p>
+<div class="listing"><div>Mini.antt <span> L119–120</span></div><pre tabindex="0"><code><b>pub</b> generated : (t : Term) <b>→</b> residual t <b>≡</b> layout t
+generated t = builds evaluator (encode t) <b>∙</b> direct t</code></pre></div>
+<p>The first equality ties actual output to a simple recursive code layout. The next theorem explains why the layout works. It quantifies over <em>any</em> initial stack <code>s</code>. That matters when the right operand executes with the left result already on the stack.</p>
+<div class="listing"><div>MiniVM.antt <span> L235–238</span></div><pre tabindex="0"><code><b>pub</b> compiled-stack : (call : Call) (env : Env) (t : Term) (s : Stack) <b>→</b>
+    machine call env (residual t) s <b>≡</b> meaning call env t ∷ s
+compiled-stack call env t s =
+    <b>ap</b> (<b>λ</b> p. machine call env p s) (generated t) <b>∙</b> stack-law call env t s</code></pre></div>
+<p>The compiled term pushes precisely its meaning and leaves the rest of the stack untouched. Instantiating the call operation with a shared execution budget <code>k</code> and starting with an empty stack gives the top-level result.</p>
+<div class="listing"><div>MiniVM.antt <span> L243–245</span></div><pre tabindex="0"><code><b>pub</b> correct : (k : ℕ) (env : Env) (t : Term) <b>→</b>
+    evaluate k env t <b>≡</b> meaning (execute k) env t
+correct k env t = <b>ap</b> top (compiled-stack (execute k) env t [])</code></pre></div>
+<p>This is a bounded agreement theorem for the Mini-AnTT machine. It leaves separate questions about full AnTT type checking, termination beyond the budget and native code emission.</p>
+</section>
+<section id="routes">
+<div class="eyebrow"><i></i> Example 04 &nbsp; / &nbsp; Proof checking</div>
+<h2>Share the ordinary cases.</h2>
+<p>Two expensive proof dependencies in Rattle’s stage-1 build handle system calls. A tool reads 320 constructors and groups consecutive ordinary cases. A Mixie program specializes those groups away, leaving a schedule of exceptions and a reference to a shared lemma. The three dispatchers retain 5, 99 and 3 explicit exceptions.</p>
+<div class="listing"><div>Routes.antt <span> L64–66</span></div><pre tabindex="0"><code><b>pub</b> correct : (P : ℕ <b>→</b> <b>Type</b> 0) (Q : ℕ <b>→</b> ℕ <b>→</b> <b>Type</b> 0) (cs : Cases) (h : ℕ)
+    <b>→</b> Evidence P Q (plan cs h) <b>→</b> Needs P Q h cs
+correct P Q cs h ev = expand P Q cs h (subst (Evidence P Q) (generated cs h) ev)</code></pre></div>
+<p><code>Evidence</code> requires a proof for every exception and one general proof covering ordinary blocks. <code>expand</code> reinstates the obligations for every block from that general proof. The theorem is conditional on supplying the evidence. The concrete generated AnTT proofs go back through both kernels.</p>
+<div class="table"><table><thead><tr><th>Measured workload</th><th>Stock</th><th>With Mixie</th></tr></thead><tbody>
+<tr><td>Two isolated dependency checks</td><td>25.623 s</td><td>10.282 s</td></tr>
+<tr><td>Stage-1 sample, median</td><td>130.51 s</td><td>132.09 s</td></tr>
+</tbody></table></div>
+<p>The two isolated rechecks showed a combined 2.49× speedup in one run per file. The broader sample compiled a tiny program returning 42 and checked the backend and program proofs. Its timings include generation and verification. With two runs per variant, the order reversed between pairs. All four executables matched byte for byte.</p>
+<p><strong>No end-to-end speedup has been established.</strong> This sample used installed AnTT tools. The complete five-stage Rattle bootstrap remains unmeasured.</p>
+</section>
+<section id="checks">
+<div class="eyebrow"><i></i> Verification record</div>
+<h2>What did the kernels check?</h2>
+<p>At Mixie revision <code>4fab424</code>, <code>make check</code> accepted 299 local declarations in 13 modules with zero holes. The <code>new</code> and <code>proved</code> AnTT kernels replayed 7,926 items each including dependencies. Dependency reports for 56 selected statements found no axioms. The configuration trusts native extensions for naturals, characters and strings.</p>
+<p>As a negative test, the suite corrupts checked terms. Both kernels rejected a changed bootstrap claim and the arithmetic example with 36 in place of 35. These checks complement the universal equalities above.</p>
+<p>Read the full AnTT sources for the specializer and the playground example. The excerpts on this page come directly from these modules.</p>
+<div class="files"><a href="Stage.antt" download>Stage.antt ↓</a><a href="Arithmetic.antt" download>Arithmetic.antt ↓</a></div>
+</section>
+</article></div></div></main>
+<footer><div class="wrap"><a class="brand" href="#top"><img width="36" height="36" src="mark.svg" alt=""> Mixie</a><a href="../">rain-1.github.io</a><a href="../rattle-mixie/">Rattle Mixie ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

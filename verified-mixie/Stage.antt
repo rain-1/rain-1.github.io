@@ -1,0 +1,230 @@
+-- Programs, residuals and inputs share one first-order tree type.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub data Prim : Type 0 where
+  pair wrap rebuild select : Prim
+  label : ℕ → Prim
+  plus times : Prim
+
+pub data Key : Type 0 where
+  form : ℕ → Key
+  symbol : ℕ → Key
+
+pub data Tree : Type 0 where
+  arg here walkL walkR loopL loopR : Tree
+  atom : ℕ → Tree
+  quote : Tree → Tree
+  branch : Key → Tree → Tree → Tree
+  later : Prim → Tree → Tree → Tree
+
+abbrev pub tag : Tree → ℕ
+tag arg = 0
+tag here = 1
+tag walkL = 2
+tag walkR = 3
+tag loopL = 4
+tag loopR = 5
+tag (atom _) = 6
+tag (quote _) = 7
+tag (branch _ _ _) = 8
+tag (later _ _ _) = 9
+
+abbrev pub hits : Key → Tree → Bool
+hits (form k) x = eqb k (tag x)
+hits (symbol i) (later (label j) _ _) = eqb i j
+hits _ _ = false
+
+-- pair builds ordinary data. rebuild copies an operator onto new children.
+-- select tests a tag and picks one of two already computed values.
+abbrev pub unpair : (Tree → Tree → Tree) → Tree → Tree
+unpair f (later pair a b) = f a b
+unpair _ _ = arg
+
+abbrev pub apply : Prim → Tree → Tree → Tree
+apply (label k) a b = later (label k) a b
+apply plus (atom a) (atom b) = atom (a + b)
+apply times (atom a) (atom b) = atom (a * b)
+apply pair a b = later pair a b
+apply wrap a _ = quote a
+apply rebuild (later f _ _) t = unpair (later f) t
+apply select (branch t _ _) p = unpair (λ x. unpair (λ a b. cond (hits t x) a b)) p
+apply _ _ _ = arg
+
+-- Static and dynamic recursion both use this fold. Quotes are opaque.
+abbrev pub Step : Type 0
+Step = Tree → Tree → Tree → Tree
+
+abbrev pub fold : Step → Tree → Tree → Tree
+fold f z (branch k a b) = f (branch k a b) (fold f z a) (fold f z b)
+fold f z (later k a b) = f (later k a b) (fold f z a) (fold f z b)
+fold f z t = f t z z
+
+-- Ordinary evaluation. u,v are dynamic subcalls and l,r static subcalls.
+abbrev pub eval : Tree → Tree → Tree → Tree → Step
+eval arg x u v s l r = x
+eval here x u v s l r = s
+eval walkL x u v s l r = l
+eval walkR x u v s l r = r
+eval loopL x u v s l r = u
+eval loopR x u v s l r = v
+eval (atom n) x u v s l r = atom n
+eval (quote a) x u v s l r = a
+eval (branch k a b) x u v s l r = cond (hits k s) (eval a x u v s l r) (eval b x u v s l r)
+eval (later k a b) x u v s l r = apply k (eval a x u v s l r) (eval b x u v s l r)
+
+-- Missing static children denote the identity program. Missing dynamic
+-- children return its syntax. Both conventions are observable and total.
+abbrev pub source : Tree → Tree → Step
+source p s x u v = fold (eval p x u v) x s
+
+abbrev pub interpret : Tree → Tree → Tree → Tree
+interpret p s = fold (source p s) arg
+
+abbrev pub execute : Tree → Step
+execute e x u v = eval e x u v arg x x
+
+abbrev pub run : Tree → Tree → Tree
+run e = fold (execute e) arg
+
+-- The specializer never consults x.
+abbrev pub spec : Tree → Step
+spec arg s l r = arg
+spec here s l r = quote s
+spec walkL s l r = l
+spec walkR s l r = r
+spec loopL s l r = loopL
+spec loopR s l r = loopR
+spec (atom n) s l r = atom n
+spec (quote a) s l r = quote a
+spec (branch k a b) s l r = cond (hits k s) (spec a s l r) (spec b s l r)
+spec (later k a b) s l r = later k (spec a s l r) (spec b s l r)
+
+abbrev pub mix : Tree → Tree → Tree
+mix p = fold (spec p) arg
+
+-- Fold fusion. This also handles changes to the meaning of absent children.
+pub fusion : (h : Tree → Tree) (f g : Step) (z : Tree)
+    → ((s l r : Tree) → h (f s l r) ≡ g s (h l) (h r))
+    → (t : Tree) → h (fold f z t) ≡ fold g (h z) t
+fusion h f g z law (branch k a b) = law (branch k a b) (fold f z a) (fold f z b) ∙ λ i.
+    g (branch k a b) (fusion h f g z law a i) (fusion h f g z law b i)
+fusion h f g z law (later k a b) = law (later k a b) (fold f z a) (fold f z b) ∙ λ i.
+    g (later k a b) (fusion h f g z law a i) (fusion h f g z law b i)
+fusion h f g z law arg = law arg z z
+fusion h f g z law here = law here z z
+fusion h f g z law walkL = law walkL z z
+fusion h f g z law walkR = law walkR z z
+fusion h f g z law loopL = law loopL z z
+fusion h f g z law loopR = law loopR z z
+fusion h f g z law (quote q) = law (quote q) z z
+fusion h f g z law (atom n) = law (atom n) z z
+
+abbrev at-input : Tree → Tree → Tree → Tree → Tree
+at-input x u v e = execute e x u v
+
+distribute : (f : Tree → Tree) (c : Bool) (a b : Tree) → f (cond c a b) ≡ cond c (f a) (f b)
+distribute f true a b = refl
+distribute f false a b = refl
+
+local-law : (p x u v s l r : Tree)
+    → execute (spec p s l r) x u v ≡ eval p x u v s (execute l x u v) (execute r x u v)
+local-law arg x u v s l r = refl
+local-law here x u v s l r = refl
+local-law walkL x u v s l r = refl
+local-law walkR x u v s l r = refl
+local-law loopL x u v s l r = refl
+local-law loopR x u v s l r = refl
+local-law (atom n) x u v s l r = refl
+local-law (quote q) x u v s l r = refl
+local-law (branch k a b) x u v s l r =
+    distribute (at-input x u v) (hits k s) (spec a s l r) (spec b s l r) ∙ λ i.
+    cond (hits k s) (local-law a x u v s l r i) (local-law b x u v s l r i)
+local-law (later k a b) x u v s l r =
+    λ i. apply k (local-law a x u v s l r i) (local-law b x u v s l r i)
+
+-- First fuse over static input, then over dynamic input.
+pub first : (p s x : Tree) → run (mix p s) x ≡ interpret p s x
+first p s =
+    fusion (λ t. t) (execute (mix p s)) (source p s) arg
+      λ x u v. fusion (at-input x u v) (spec p) (eval p x u v) arg (local-law p x u v) s
+
+-- A closed object program. There is no "specialize" instruction.
+-- Its static input is syntax and its dynamic input is the data to specialize on.
+-- The two static walks below inspect source subexpressions. The two loops
+-- restart this whole program on children of the dynamic input.
+abbrev pub M : Tree
+M = branch (form 1) (later wrap arg arg) (
+    branch (form 2) loopL (
+      branch (form 3) loopR (
+        branch (form 8) (later select here (later pair arg (later pair walkL walkR)))
+          (branch (form 9) (later rebuild here (later pair walkL walkR)) here))))
+
+-- Prove that M implements one specialization step for arbitrary recursive
+-- answers. No appeal to correctness of M in its own induction hypothesis.
+representation-step : (s l r p : Tree) → fold (eval M s l r) s p ≡ spec p s l r
+representation-step s l r arg = refl
+representation-step s l r here = refl
+representation-step s l r walkL = refl
+representation-step s l r walkR = refl
+representation-step s l r loopL = refl
+representation-step s l r loopR = refl
+representation-step s l r (quote q) = refl
+representation-step s l r (atom n) = refl
+representation-step s l r (branch k a b) =
+    rw (representation-step s l r a, representation-step s l r b) refl
+representation-step s l r (later k a b) =
+    rw (representation-step s l r a, representation-step s l r b) refl
+
+pub representation : (p s : Tree) → interpret M p s ≡ mix p s
+representation p = fusion (λ t. t) (source M p) (spec p) arg λ s l r. representation-step s l r p
+
+abbrev pub compiler : Tree → Tree
+compiler i = mix M i
+
+abbrev pub generator : Tree
+generator = mix M M
+
+pub second : (i p : Tree) → run (compiler i) p ≡ mix i p
+second i p = first M i p ∙ representation i p
+
+pub third : (i : Tree) → run generator i ≡ compiler i
+third = second M
+
+pub reproduce : run generator M ≡ generator
+reproduce = third M
+
+-- Actual output of running the generated compiler, not a call to mix.
+abbrev pub compile : Tree → Tree → Tree
+compile i p = run (run generator i) p
+
+pub syntax : (i p : Tree) → compile i p ≡ mix i p
+syntax i p = ap (λ c. run c p) (third i) ∙ second i p
+
+pub correct : (i p x : Tree) → run (compile i p) x ≡ interpret i p x
+correct i p x = ap (λ e. run e x) (syntax i p) ∙ first i p x
+
+-- Bootstrap solely by ordinary interpretation, with M as program, static
+-- syntax and dynamic syntax. This definition calls neither mix nor spec.
+abbrev pub boot : Tree
+boot = interpret M M M
+
+pub bootstrap : boot ≡ generator
+bootstrap = representation M M
+
+pub fixed : run boot M ≡ boot
+fixed = ap (λ g. run g M) bootstrap ∙ reproduce ∙ sym bootstrap
+
+abbrev pub generate : Tree → Tree
+generate i = run boot i
+
+pub derives : (i : Tree) → generate i ≡ compiler i
+derives i = ap (λ g. run g i) bootstrap ∙ third i
+
+pub builds : (i p : Tree) → run (generate i) p ≡ mix i p
+builds i p = ap (λ c. run c p) (derives i) ∙ second i p
+
+pub executes : (i p x : Tree) → run (run (generate i) p) x ≡ interpret i p x
+executes i p x = ap (λ e. run e x) (builds i p) ∙ first i p x
