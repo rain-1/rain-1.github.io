@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixie compiles more of itself • Verified Mixie progress report</title>
+<link rel="icon" href="mark.svg"><style>
+@font-face{font-family:Bricolage;src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:DM;src:url(fonts/dm-sans-latin-wght-normal.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2);font-weight:600 900;font-display:swap}
+:root{--ink:#191620;--cream:#fff9e9;--purple:#6934de;--lime:#bbf953;--lilac:#d7c6ff;--line:2px solid var(--ink);--display:Bricolage,Arial,sans-serif;--mono:Plex,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:30px}
+body{background:var(--cream);color:var(--ink);margin:0;font:18px/1.6 DM,Arial,sans-serif}
+.wrap{width:min(1140px,89%);margin:auto}
+h1,h2,h3,p,pre,figure,ul{margin:0}
+h1,h2,h3,.brand{font-family:var(--display);line-height:1.04;font-weight:800;letter-spacing:-.05em}
+h2{font-size:clamp(2.2rem,4vw,3.55rem);text-wrap:balance}
+h3{font-size:1.8rem;letter-spacing:-.04em}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+a:hover,summary:hover{color:#5422bd}
+:focus-visible{outline:3px solid #9255fe;outline-offset:4px}
+::selection{background:var(--lime);color:var(--ink)}
+.skip{position:absolute;top:-5em;left:1em;background:white;padding:10px;z-index:5}
+.skip:focus{top:1em}
+header nav,footer>div{display:flex;align-items:center;gap:clamp(1.2rem,3vw,2.7rem);font-size:16px;font-weight:700}
+header nav{height:84px;border-bottom:var(--line)}
+header a,.brand,.button,.triptych a,aside a,.files a{text-decoration:none}
+.brand{font-size:2rem;margin-right:auto;display:inline-flex;align-items:center;gap:9px}
+.outline,.button,.files a{border:var(--line);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:14px}
+.outline{padding:7px 17px}
+.outline:hover,.files a:hover{color:var(--ink);background:var(--lime)}
+.hero{display:grid;grid-template-columns:52% 48%;align-items:center;padding:clamp(42px,4.2vw,70px) 0}
+.eyebrow,.label{font:600 .83rem/1.3 var(--mono);letter-spacing:.085em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+i{display:inline-block;width:29px;height:12px;background:repeating-linear-gradient(115deg,transparent 0 3px,var(--purple) 3px 7px)}
+h1{font-size:clamp(7rem,11.9vw,10rem);line-height:.96;letter-spacing:-.052em;display:flex;align-items:center;gap:.12em;margin:.07em 0 .11em -.035em}
+.stamp{background:var(--lime);display:inline-flex;align-items:center;gap:.2em;transform:rotate(-10deg) translateY(.6em);letter-spacing:-.02em;text-transform:uppercase;font:700 .148em/1 var(--mono);border:.11em solid;border-radius:.32em;box-shadow:.09em .1em 0 var(--ink);padding:.29em .35em}
+.stamp svg{width:1em}
+.lead{font:720 clamp(2.1rem,3.35vw,3rem)/1.03 var(--display);letter-spacing:-.035em}
+.lead+p{max-width:510px;margin-top:1.25rem;font-size:clamp(1rem,1.45vw,1.18rem);line-height:1.52}
+.actions,.files{display:flex;align-items:center;gap:2rem;margin-top:1.8rem;font-weight:700;font-size:1.04rem}
+.actions span,.outline span{font:600 1.22em/1 var(--mono)}
+.button,.files a{background:var(--purple);color:white;padding:13px 24px;box-shadow:4px 4px var(--ink)}
+.button:hover{color:white;background:#5222c4;box-shadow:2px 2px var(--ink);transform:translate(2px,2px)}
+figure{position:relative}
+figure img{width:100%;height:auto;display:block}
+h1{display:block;font-size:clamp(3.35rem,6.85vw,5.85rem);margin:.26em 0;line-height:.98}
+em{font-style:normal;color:var(--purple)}
+.hero{padding:30px 0 42px}
+.copy p{max-width:510px;font-size:1.12em}
+figure{background:radial-gradient(#6934de40 1px,transparent 1.5px) center/18px 18px;border-radius:50%}
+figure b{position:absolute;bottom:7%;right:5%;background:var(--lime);padding:6px 15px;transform:rotate(-8deg);border:var(--line);border-radius:8px;box-shadow:3px 3px;font:600 16px Plex}
+.stats,.box{border:var(--line);border-radius:18px;box-shadow:5px 5px var(--ink);overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--lilac)}
+.stats div{padding:24px;border-right:var(--line);font-size:16px;font-weight:600;line-height:1.3}
+.stats div:first-child{background:var(--lime)}
+.stats div:last-child{border:0}
+strong{font:800 3.5rem/1 Bricolage;display:block;letter-spacing:-.05em;margin-bottom:8px}
+section{padding:74px 0;border-bottom:var(--line)}
+h2{margin:18px 0 24px}
+section p{max-width:750px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.grid>*{min-width:0}
+.box{padding:clamp(18px,3vw,34px);background:white}
+code,pre,output{font:600 .9em/1.6 Plex,monospace}
+pre{background:var(--ink);color:#fff9e9;padding:24px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;margin:16px 0}
+button,select{font:bold 18px DM;background:var(--cream);border:var(--line);border-radius:8px;padding:5px 14px;cursor:pointer;color:inherit}
+button:hover{background:var(--lilac)}
+button:disabled{opacity:.35}
+.controls{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.controls span{display:inline-flex;gap:10px;align-items:center}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid;padding:14px 6px;font-size:16px}
+.row.active{background:var(--lime)}
+output{display:block;background:var(--ink);color:var(--lime);padding:14px;border-radius:8px;margin-top:12px}
+summary{cursor:pointer;font-weight:bold;padding:14px 0}
+details{border-top:1px solid}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+td,th{padding:10px;text-align:right;border-bottom:1px solid #19162044}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child{background:var(--lime);font-weight:bold}
+footer{padding:32px 0 50px}
+@media(max-width:820px){.hero,.grid{grid-template-columns:1fr;gap:24px}.hero{padding-top:48px}figure{max-width:420px;margin:auto}.stats{grid-template-columns:1fr 1fr}.stats div{padding:15px;font-size:14px}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:var(--line)}.stats strong{font-size:42px}nav a:not(.brand):not(.outline){display:none}header nav{height:70px}.actions{gap:20px;flex-wrap:wrap}.button{padding:10px 14px}section{padding:48px 0}td,th{padding:7px 3px;font-size:13px}.box{padding:16px}.controls{gap:12px}.row{font-size:14px}.copy p{font-size:17px}pre{padding:14px;font-size:14px}}
+</style>
+<body id="top">
+<header><nav class="wrap"><a class="brand" href="https://rain-1.github.io/verified-mixie/"><img src="mark.svg" width="38" alt="">Mixie</a><a href="#compiler">Compiler</a><a href="#proof">Proofs</a><a href="#results">Results</a><a class="outline" href="#lab">Try a lookup ↘</a></nav></header>
+<main class="wrap">
+<div class="hero"><div class="copy">
+<div class="eyebrow"><i></i> Verified Mixie &nbsp; / &nbsp; Progress report</div>
+<h1>Mixie compiles<br>more of <em>itself.</em></h1>
+<p>Mixie’s generated compiler now handles <b>16 functions</b> from its own implementation. The newest one, <code>Term.push</code>, decides which binding a name refers to when that name appears more than once.</p>
+<div class="actions"><a class="button" href="#lab">Try the example ↓</a><a href="#proof">See the proof ↘</a></div>
+</div><figure><img src="mixie-projections.webp" width="1254" height="1254" alt="Mixie with a check mark for each Futamura projection"><b>✓ Both kernels</b></figure></div>
+<div class="stats"><div><strong>16</strong>Mixie functions compiled</div><div><strong>77</strong>Definitions relinked</div><div><strong>10</strong>Outputs identical byte for byte</div><div><strong>21</strong>Deliberate errors caught</div></div>
+<section id="lab" class="grid"><div>
+<div class="eyebrow"><i></i> 01 / A lookup you can trace</div>
+<h2>Which 7 did you mean?</h2>
+<p>Suppose we bind name 7 to <code>var 21</code>, then bind it again to <code>var 42</code>. By default, the newer binding wins. A skip count of one asks for the previous binding.</p>
+<p>Try name 9 with the same skip count. Only bindings with the requested name consume a skip. The original environment receives whatever is left.</p>
+<small>This interactive illustration runs in JavaScript. The AnTT proof below covers every name and skip count.</small></div>
+<div class="box"><h3>Trace a lookup</h3>
+<div class="controls"><label>Name <select id="query"><option>7</option><option>9</option></select></label><span>Skip <button id="minus" aria-label="Decrease skip">−</button><b id="count">1</b><button id="plus" aria-label="Increase skip">+</button></span></div>
+<div class="row"><code>7 → var 42</code><span></span></div><div class="row"><code>7 → var 21</code><span></span></div><div class="row"><code>Original e</code><span></span></div>
+<output aria-live="polite"></output></div></section>
+<section id="compiler"><div class="eyebrow"><i></i> 02 / The compiler</div>
+<h2>From an interpreter to a binding operation</h2>
+<p>Start with the binary specializer <code>M</code>. Specializing it on itself produces a generator. Give that generator the interpreter for Mixie’s supported AnTT fragment and it produces a compiler. We froze the compiler before supplying the checked definition of <code>push</code>.</p>
+<pre>generator = mix M M
+compiler  = generator Fold.interpret
+residual  = compiler (lower signature body evidence)</pre>
+<div class="grid"><div><h3>What changed</h3><p>Earlier folds recursed over syntax trees. This time the compiler must inspect a natural number while keeping a function available as an argument. That function is the old environment <code>e</code>.</p><p>The reader recovers two methods. A separate check reconstructs the complete source, including the binders, before accepting it.</p></div>
+<div><pre>zero   branch value (ask (literal 0))
+step   branch (ask prev) (ask next)</pre>
+<p>Both branches compare the bound name with the query. The step can pass the previous count or the unchanged count to the old environment. It can also use the recursive result, as a later test program does.</p></div></div>
+<details><summary>Inspect the source and exact emitted AnTT core</summary><pre>push : Env → ℕ → Term → Env
+push e n v m zero = cond (eqb n m) v (e m 0)
+push e n v m (suc j) = cond (eqb n m) (e m j) (e m (suc j))</pre>
+<p>The emitted function contains one natural-number eliminator. The packet decoder and interpreter calls have disappeared.</p><pre>
+"Test15.compiled" : ((local0 : ("General.Term.Env")) → ((local1 : ("Prim.Native.Nat.ℕ")) → ((local2 : ("General.Term.Term")) → ("General.Term.Env"))))
+"Test15.compiled" = (λ local0. (λ local1. (λ local2. (λ local3. (λ local4. (((((elim "Prim.Native.Nat.ℕ" {0}) (λ local5. ("General.Term.Term"))) ((((("std.Bool.cond" {0}) ("General.Term.Term")) ((("native.Bool.eqb") local1) local3)) local2) ((local0 local3) (\nat 0)))) (λ local5. (λ local6. ((((("std.Bool.cond" {0}) ("General.Term.Term")) ((("native.Bool.eqb") local1) local3)) ((local0 local3) local5)) ((local0 local3) ("Prim.Native.Nat.ℕ"."Prim.Native.Nat.suc" local5)))))) local4))))))
+</pre></details>
+<details><summary>Explore all 16 compiled definitions</summary>
+<p><b>Tree operations</b> · Binary.quote, hd, tl, args, fresh, length, tag, ident, apps, append</p>
+<p><b>Binding and traversal</b> · walk, assign, push</p>
+<p><b>Callers</b> · substitute, load, instantiate</p>
+<p>All names except Binary.quote belong to General.Term. The linked walk, substitute and assign now call the compiled push. The linked listing contains no references to the original push.</p></details></section>
+<section id="proof"><div class="eyebrow"><i></i> 03 / Verification</div><h2>Four laws for any environment</h2>
+<p>Let <code>P</code> be the compiled operation. The first three laws describe a lookup. The fourth says that installing two different names in either order gives the same answer to every query.</p>
+<pre>P e n v n 0       ≡ v
+P e n v n (suc j) ≡ e n j
+P e n v m j       ≡ e m j                    when n ≠ m
+
+P (P e n v) m w q j ≡ P (P e m w) n v q j    when n ≠ m</pre>
+<p>The evaluator proof proceeds by induction on method expressions. It allows arbitrary incoming environments and recursive results. Applying the two method equalities inside the natural eliminator gives the interpreter theorem.</p>
+<p>For this declaration, <code>Test15.equals</code> connects the generated function to the original at its full type. <code>Rebuilt.push</code> uses that equality to transfer the laws, including both nested calls in the last equation.</p>
+<details><summary>Read the AnTT proof of the binding laws</summary><pre>
+-- Each spelling has its own stack. The incoming environment may be
+-- any function of a name and a skip count, including an open one.
+from General.Term use Term, Env, push
+from Prim.Native.Nat use ℕ, zero, suc
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff
+from std.Bool use Bool, cond, true, false
+from std.Logic use ◌≢◌
+from std.Path use ap, refl, sym, subst, ◌∙◌, ◌≡◌
+
+abbrev Extend : Type 0
+Extend = Env → ℕ → Term → Env
+
+abbrev Hit : Extend → Type 0
+Hit f = (e : Env) (n : ℕ) (x : Term) → f e n x n 0 ≡ x
+
+abbrev Skip : Extend → Type 0
+Skip f = (e : Env) (n : ℕ) (x : Term) (j : ℕ) → f e n x n (suc j) ≡ e n j
+
+abbrev Other : Extend → Type 0
+Other f = (e : Env) (n : ℕ) (x : Term) (q j : ℕ) → n ≢ q → f e n x q j ≡ e q j
+
+abbrev Commute : Extend → Type 0
+Commute f = (e : Env) (n : ℕ) (x : Term) (m : ℕ) (y : Term) → n ≢ m →
+    (q j : ℕ) → f (f e n x) m y q j ≡ f (f e m y) n x q j
+
+pub hit : Hit push
+hit e n x = ap (λ b. cond b x (e n 0)) ((eqb-eq-true_iff n n).1 refl)
+
+pub skip : Skip push
+skip e n x j = ap (λ b. cond b (e n j) (e n (suc j))) ((eqb-eq-true_iff n n).1 refl)
+
+pub other : Other push
+other e n x q zero h = ap (λ b. cond b x (e q 0)) ((eqb-eq-false_iff n q).1 h)
+other e n x q (suc j) h = ap (λ b. cond b (e q j) (e q (suc j))) ((eqb-eq-false_iff n q).1 h)
+
+-- An irrelevant binding can be removed underneath a second update.
+under : (e : Env) (n : ℕ) (x : Term) (m : ℕ) (y : Term) (q j : ℕ) →
+    n ≢ q → push (push e n x) m y q j ≡ push e m y q j
+under e n x m y q zero h = ap (cond (eqb m q) y) (other e n x q 0 h)
+under e n x m y q (suc j) h = λ i.
+    cond (eqb m q) (other e n x q j h i) (other e n x q (suc j) h i)
+
+cases : {A : Type 0} (b : Bool) → (b ≡ true → A) → (b ≡ false → A) → A
+cases true p q = p refl
+cases false p q = q refl
+
+pub commute : Commute push
+commute e n x m y distinct q j =
+    cases (eqb n q)
+        (λ yes. let h : m ≢ q = λ p. distinct ((eqb-eq-true_iff n q).0 yes ∙ sym p) in
+            other (push e n x) m y q j h ∙ sym (under e m y n x q j h))
+        (λ no. let h = (eqb-eq-false_iff n q).0 no in
+            under e n x m y q j h ∙ sym (other (push e m y) n x q j h))
+
+-- Transport both occurrences of the update operation in the nested law.
+abbrev pub Laws : Extend → Type 0
+Laws f = Hit f × Skip f × Other f × Commute f
+
+pub verified : (f : Extend) → f ≡ push → Laws f
+verified f law = subst Laws (sym law) (hit, skip, other, commute)
+</pre></details>
+<details><summary>What the two kernels checked</summary><p>Both stock AnTT kernels accepted 70 generation claims, 181 compilation claims, 27 linked checks and 104 claims for nine programs supplied after freezing. The reports list no axiom dependencies for these claims. The runs enabled the native natural, character and string extensions.</p><p>Each kernel rejected 21 deliberate corruptions. One kept the full skip count on a matching name. Another extended the wrong environment inside the linked traversal.</p></details></section>
+<section id="results"><div class="eyebrow"><i></i> 04 / Measurements</div><h2>One lookup, <em>31 → 14</em> checking steps</h2>
+<p>Bind name 7 once and ask for it with skip 3. The old environment should receive name 7 and skip 2. Checking the entire result took the same number of steps for the compiled function and the handwritten original.</p>
+<table><thead><tr><th>Workload</th><th>Interpreter</th><th>Compiled</th><th>Original</th></tr></thead><tbody>
+<tr><td>quote hd</td><td>1248</td><td>338</td><td>338</td></tr>
+<tr><td>quote quote</td><td>1700</td><td>465</td><td>465</td></tr>
+<tr><td>quote specializer</td><td>6194</td><td>1712</td><td>1712</td></tr>
+<tr><td>fresh specializer</td><td>2066</td><td>494</td><td>494</td></tr>
+<tr><td>apps spine</td><td>224</td><td>181</td><td>181</td></tr>
+<tr><td>walk specializer</td><td>927</td><td>342</td><td>335</td></tr>
+<tr><td>substitute capture</td><td>135</td><td>69</td><td>69</td></tr>
+<tr><td>assign duplicate</td><td>51</td><td>24</td><td>24</td></tr>
+<tr><td>push skip</td><td>31</td><td>14</td><td>14</td></tr>
+</tbody></table>
+<p>These are AnTT equality-checking steps on standalone functions. The interpreter starts with a prepared packet. Generation, linking and proof replay are excluded. The compiled traversal still costs seven more steps than the original on this input. An end-to-end bootstrap speedup remains unmeasured here.</p></section>
+<section><div class="eyebrow"><i></i> 05 / What remains</div><h2>How close is full self-hosting?</h2>
+<p>The original and rebuilt paths produced identical syntax for the generator, compiler and eight functions. Each test ran a saved stage independently. A complete bootstrap would reload the freshly generated output at each stage. The driver and reducer still use their original bodies with updated calls.</p>
+<p><b>Next up is Term.drop.</b> Its recursion over a number returns a function that takes a shorter list at every step. That would bring the compiler closer to handling <code>nth</code>, which reads the first element left after dropping a prefix.</p>
+<details><summary>Reproduce the report from mixie-core</summary><p>Use revision a3c170e with the project’s sibling Rattle checkout and a fresh output directory.</p><pre>make check-fold-compiler OUT=out/report
+cd out/report/results
+cmp original.term rebuilt.term
+cat measure.tsv</pre><p>Inspect Test15 in Residuals.core.antt and Correct.core.antt. The linked implementation and proof report are in Linked.core.antt and rebuilt.txt.</p></details></section>
+<footer><a href="https://rain-1.github.io/verified-mixie/">← Verified Mixie</a> · <code>a3c170e</code> · <a href="#top">Back to top ↑</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+let skip=1;
+function render(){
+ const name=get('query').value;
+ let left=skip,answer='';
+ get('count').textContent=skip;
+ get('minus').disabled=!skip;
+ document.querySelectorAll('.row').forEach((row,i)=>{
+ let status='Unused';
+ row.classList.remove('active');
+ if(!answer){
+ if(i===2){answer='e '+name+' '+left;status='Forward query'}
+ else if(name!=='7')status='Different name';
+ else if(left){status='Skip '+left+' → '+(--left)}
+ else{answer='var '+[42,21][i];status='Match'}
+ if(answer)row.classList.add('active')
+ }
+ row.lastElementChild.textContent=status
+ });
+ document.querySelector('output').textContent='Result  →  '+answer
+}
+get('query').onchange=render;
+get('plus').onclick=()=>{skip++;render()};
+get('minus').onclick=()=>{if(skip)skip--;render()};
+render();
+</script></body></html>
